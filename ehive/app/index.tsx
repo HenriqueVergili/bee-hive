@@ -1,7 +1,7 @@
 import { useAssets } from "expo-asset";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import * as SplashScreen from "expo-splash-screen";
+import { Link, SplashScreen } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useFonts,
   Poppins_100Thin,
@@ -24,10 +24,8 @@ import {
   Poppins_900Black_Italic,
 } from "@expo-google-fonts/poppins";
 import { useEffect } from "react";
-import { Link } from "expo-router";
-
 const Page = () => {
-  const [assets] = useAssets([require("@/assets/landing/monitoring.png")]);
+  const [assets] = useAssets([require("@/assets/logos/default.png")]);
   let [fontsLoaded] = useFonts({
     Poppins_100Thin,
     Poppins_100Thin_Italic,
@@ -70,11 +68,10 @@ const Page = () => {
   if (!fontsLoaded) {
     return null; // Mantenha a tela de splash até que as fontes estejam carregadas
   }
-
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={[styles.titleBanner, styles.shadow]}>
-        <Text style={styles.title}>Monitoramento</Text>
+        <Text style={styles.title}>Bem-vindo ao E-Hive!</Text>
       </View>
 
       {assets && (
@@ -82,21 +79,20 @@ const Page = () => {
           source={{
             uri: assets[0].uri,
           }}
-          style={{ width: "70%", height: "30%", marginTop: 20 }}
+          style={{ width: "90%", height: "40%", marginTop: 20 }}
         />
       )}
 
       <View style={[styles.infoContainer, styles.shadow]}>
-        <Text style={styles.subTitle}>+Qualidade +Produção</Text>
+        <Text style={styles.subTitle}>O que é o E-Hive?</Text>
         <Text style={styles.description}>
-          Nossa interface intuitiva permite que você visualize rapidamente as
-          condições essenciais de cada colmeia. Com dados visuais claros e
-          atualizados, você tem o controle necessário para garantir o bem-estar
-          das abelhas e a produtividade do seu apiário.
+          Olá, tudo bem? Somos uma empresa de monitoramento de colméias em
+          tempo-real. Para começar vamos te apresentar nossas principais
+          funcionalidades.
         </Text>
 
         <Link
-          href="/landing/notification"
+          href="/monitoringLanding"
           style={[styles.button, styles.shadow]}
           asChild
         >
@@ -104,8 +100,21 @@ const Page = () => {
             <Text style={styles.buttonText}>Próximo</Text>
           </TouchableOpacity>
         </Link>
+
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "center",
+            marginTop: 10,
+            marginBottom: -10,
+          }}
+        >
+          <View style={styles.actualScreen}></View>
+          <View style={styles.inativeScreen}></View>
+          <View style={styles.inativeScreen}></View>
+        </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -114,7 +123,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFB300",
     alignItems: "center",
-    justifyContent: "space-evenly",
+    justifyContent: "space-between",
   },
   infoContainer: {
     backgroundColor: "#FFF",
@@ -124,12 +133,14 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginTop: 20,
     paddingBottom: 20,
+    marginBottom: 40,
   },
   titleBanner: {
     backgroundColor: "#FFF",
     width: "85%",
     height: 53,
     borderRadius: 15,
+    marginTop: 20,
   },
   title: {
     color: "black",
@@ -144,6 +155,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 10,
     fontSize: 20,
+    padding: 5,
   },
   description: {
     color: "#AAAAAA",
@@ -151,6 +163,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
     fontFamily: "Poppins_400Regular",
+    paddingBottom: 20,
   },
   button: {
     backgroundColor: "#FFB300",
@@ -175,6 +188,20 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     // Configuração de elevação para Android
     elevation: 5,
+  },
+  actualScreen: {
+    width: 40,
+    height: 10,
+    backgroundColor: "#FFB402",
+    borderRadius: 10,
+    margin: 5,
+  },
+  inativeScreen: {
+    width: 24,
+    height: 10,
+    backgroundColor: "#F6CD6C",
+    borderRadius: 10,
+    margin: 5,
   },
 });
 export default Page;
