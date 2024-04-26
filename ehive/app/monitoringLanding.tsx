@@ -4,12 +4,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { Link } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const Monitoring = () => {
   const [assets] = useAssets([require("@/assets/landing/monitoring.png")]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={[styles.titleBanner, styles.shadow]}>
         <Text style={styles.title}>Monitoramento</Text>
       </View>
@@ -20,6 +21,8 @@ const Monitoring = () => {
             uri: assets[0].uri,
           }}
           style={{ width: "70%", height: "30%", marginTop: 20 }}
+          resizeMode="contain"
+          resizeMethod="resize"
         />
       )}
 
@@ -55,7 +58,7 @@ const Monitoring = () => {
           <View style={styles.inativeScreen}></View>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
