@@ -24,6 +24,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,
@@ -54,6 +55,7 @@ const InitialLayout = () => {
     Poppins_900Black_Italic,
   });
   const router = useRouter();
+  const { authState } = useAuth();
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
@@ -80,6 +82,7 @@ const InitialLayout = () => {
       />
       <Stack.Screen name="monitoringLanding" options={{ headerShown: false }} />
       <Stack.Screen name="notifyLanding" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="signup" options={{ headerShown: false }} />
     </Stack>
   );
@@ -87,10 +90,12 @@ const InitialLayout = () => {
 
 const RootLayoutNav = () => {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="light" />
-      <InitialLayout />
-    </GestureHandlerRootView>
+    <AuthProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <StatusBar style="light" />
+        <InitialLayout />
+      </GestureHandlerRootView>
+    </AuthProvider>
   );
 };
 

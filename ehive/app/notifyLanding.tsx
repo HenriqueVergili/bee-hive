@@ -32,7 +32,7 @@ const Notification = () => {
           medidas rápidas para corrigir o problema.
         </Text>
 
-        <Link href="/signup" style={[styles.button, styles.shadow]} asChild>
+        <Link href="/login" style={[styles.button, styles.shadow]} asChild>
           <TouchableOpacity>
             <Text style={styles.buttonText}>Concluir</Text>
           </TouchableOpacity>
