@@ -16,7 +16,7 @@ const Page = () => {
           source={{
             uri: assets[0].uri,
           }}
-          style={{ width: "90%", height: "40%", marginTop: 20 }}
+          style={styles.logo}
         />
       )}
 
@@ -139,6 +139,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6CD6C",
     borderRadius: 10,
     margin: 5,
+  },
+  logo: {
+    width: "90%",
+    height: "40%",
+    marginTop: 20,
   },
 });
 export default Page;
