@@ -61,6 +61,7 @@ export const defaultStyles = StyleSheet.create({
   button: {
     backgroundColor: "#FFB300",
     borderRadius: 15,
+    width: "80%",
     height: 50,
     marginTop: 20,
     alignSelf: "center",
