@@ -41,15 +41,17 @@ export const AuthProvider = ({ children }: any) => {
         axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
         setAuthState({ token, authenticated: true, isLoaded: true });
       }
+      setAuthState({ token: null, authenticated: false, isLoaded: true });
     };
 
     loadToken();
   }, []);
 
-  const register = async (email: string, password: string) => {
+  const register = async (email: string, name: string, password: string) => {
     try {
-      return await axios.post(`${API_URL}/auth/register`, {
+      return await axios.post(`${API_URL}/hive-sign-up-user`, {
         email,
+        name,
         password,
       });
     } catch (error) {
@@ -59,7 +61,7 @@ export const AuthProvider = ({ children }: any) => {
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await axios.post(`${API_URL}/auth/login`, {
+      const response = await axios.post(`${API_URL}/hive-login-user`, {
         email,
         password,
       });
