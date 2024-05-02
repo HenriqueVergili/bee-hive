@@ -16,8 +16,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { defaultStyles } from "@/constants/Styles";
 import PasswordInput from "@/components/PasswordInput";
+import { useAuth } from "./context/AuthContext";
 
 const Page = () => {
+  const { onLogin } = useAuth();
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -30,6 +32,7 @@ const Page = () => {
     // TODO: INTEGRAR COM O BACKEND / AUTHCONTEXT
     console.log("Email:", email);
     console.log("Password:", password);
+    onLogin && onLogin(email, password);
   };
 
   return (
@@ -91,15 +94,17 @@ const Page = () => {
 
             <PasswordInput onChangeText={setPassword} />
 
-            <Text
-              style={{
-                color: "#FFB300",
-                alignSelf: "flex-end",
-                fontFamily: "Poppins_500Medium",
-              }}
-            >
-              Esqueci minha senha
-            </Text>
+            <Link href="/recoverPassword" style={{ alignSelf: "flex-end" }}>
+              <Text
+                style={{
+                  color: "#FFB300",
+                  alignSelf: "flex-end",
+                  fontFamily: "Poppins_500Medium",
+                }}
+              >
+                Esqueci minha senha
+              </Text>
+            </Link>
 
             <TouchableOpacity
               style={[

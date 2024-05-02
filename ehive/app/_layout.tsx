@@ -19,12 +19,13 @@ import {
   Poppins_900Black,
   Poppins_900Black_Italic,
 } from "@expo-google-fonts/poppins";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import LoadingAnimation from "@/components/LoadingAnimation";
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,
@@ -56,6 +57,7 @@ const InitialLayout = () => {
   });
   const router = useRouter();
   const { authState } = useAuth();
+  const segments = useSegments();
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
@@ -63,13 +65,41 @@ const InitialLayout = () => {
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    if (loaded && authState?.isLoaded) {
+      setTimeout(() => {
+        SplashScreen.hideAsync();
+      }, 1000);
     }
-  }, [loaded]);
+  }, [loaded, authState?.isLoaded]);
 
-  if (!loaded) {
-    return null;
+  useEffect(() => {
+    if (!loaded || authState?.isLoaded === false) return;
+
+    const publicRoutes = [
+      "/login",
+      "/signup",
+      "/monitoringLanding",
+      "/notifyLanding",
+      "/index",
+      "/recoverPassword",
+    ];
+
+    const inAuthGroup = segments[0] === "(authenticated)";
+
+    if (authState?.authenticated && !inAuthGroup) {
+      console.log("Redirecting to /authenticated/tabs/home");
+      router.replace("/(authenticated)/(tabs)/home");
+    } else if (
+      !authState?.authenticated &&
+      publicRoutes.includes(segments.join("/"))
+    ) {
+      console.log("Redirecting to /login");
+      router.replace("/login");
+    }
+  }, [loaded, authState, segments]);
+
+  if (!loaded || authState?.isLoaded === false) {
+    return <LoadingAnimation />;
   }
 
   return (
@@ -84,6 +114,15 @@ const InitialLayout = () => {
       <Stack.Screen name="notifyLanding" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="signup" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="recoverPassword"
+        options={{ title: "Esqueci minha senha", presentation: "modal" }}
+      />
+
+      <Stack.Screen
+        name="(authenticated)/(tabs)"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 };
