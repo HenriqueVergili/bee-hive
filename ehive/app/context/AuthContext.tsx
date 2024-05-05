@@ -14,7 +14,8 @@ interface AuthProps {
 }
 
 const TOKEN_KEY = "my-jwt";
-export const API_URL = "https://api.ehive.com.br";
+export const API_URL =
+  "https://us-central1-perfect-altar-420513.cloudfunctions.net";
 const AuthContext = createContext<AuthProps>({
   authState: { token: null, authenticated: null, isLoaded: false },
 });
@@ -61,11 +62,13 @@ export const AuthProvider = ({ children }: any) => {
 
   const login = async (email: string, password: string) => {
     try {
+      console.log("Login request", email, password);
       const response = await axios.post(`${API_URL}/hive-login-user`, {
         email,
         password,
       });
 
+      console.log("Login response", response.data);
       setAuthState({
         token: response.data.token,
         authenticated: true,
