@@ -12,27 +12,34 @@ import {
   Keyboard,
   Button,
 } from "react-native";
-import React from "react";
+import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link} from "expo-router";
 import { defaultStyles } from "@/constants/Styles";
+import { Ionicons } from "@expo/vector-icons";
+import PasswordInput from "@/components/PasswordInput";
 
-
-
+interface PasswordInputProps {
+  onChangeText: (text: string) => void;
+}
 
 const Page = () => {
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
-  const [email, setEmail] = React.useState("");
-  const [username, setUsername] = React.useState("");
+  const [senha1, setSenha1] = React.useState("");
+  const [senha2, setSenha2] = React.useState("");
+  const [error, setError] = React.useState("");
 
   const dismissKeyboard = () => {
     Keyboard.dismiss();
   };
 
   const handleLogin = () => {
-    // TODO: INTEGRAR COM O BACKEND / AUTHCONTEXT
-    console.log("Email:", email);
-    console.log("Username:", username);
+    if (senha1 !== senha2) {
+      setError("As senhas não correspondem");
+      return;
+    }
+    
+    // Continuar com o processo de login aqui
   };
 
   return (
@@ -66,63 +73,26 @@ const Page = () => {
                 marginTop: 20,
               }}
             >
-              Vamos começar!
+              Escolhas sua senha
             </Text>
             <Text style={styles.description}>
-          Escolha seu nome de usuário e seu melhor endereço de e-mail,
-          se precisar redefinir sua senha no futuro, ele será necessário
-          </Text>
-            
-            
+              Agora está na hora de escolher sua senha! Certifique-se de ser uma senha segura para proteger sua conta
+            </Text>     
+            <View style={styles.password}> 
+              <PasswordInput onChangeText={setSenha1}/> 
+            </View>       
 
-            <TextInput
-              style={{
-                height: 47,
-                width: "100%",
-                borderRadius: 10,
-                marginBottom: 20,
-                backgroundColor: "#F3F3F3",
-                paddingLeft: 15,
-                fontFamily: "Poppins_400Regular",
-                fontSize: 16,
-                textAlignVertical: "center",
-              }}
-              placeholderTextColor={"#CDCDCD"}
-              placeholder="Nome de Usuário"
-              autoCapitalize="none"
-              autoCorrect={false}
-              clearButtonMode="always"
-              keyboardType="email-address"
-              value={username}
-              onChangeText={setUsername}
-            />
-                        <TextInput
-              style={{
-                height: 47,
-                width: "100%",
-                borderRadius: 10,
-                marginBottom: 5,
-                backgroundColor: "#F3F3F3",
-                paddingLeft: 15,
-                fontFamily: "Poppins_400Regular",
-                fontSize: 16,
-                textAlignVertical: "center",
-              }}
-              placeholderTextColor={"#CDCDCD"}
-              placeholder="Email"
-              autoCapitalize="none"
-              autoCorrect={false}
-              clearButtonMode="always"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
-            />
+            <View style={styles.password}> 
+              <PasswordInput onChangeText={setSenha2}/> 
+            </View>  
+
+            {error !== "" && <Text style={{ color: "red" }}>{error}</Text>}
             <Link
-              href="/signupsenha"
+              href="/login" // Substitua pelo href da sua tela de login
               style={[defaultStyles.button, defaultStyles.shadow]}
               asChild
             >
-              <TouchableOpacity>
+              <TouchableOpacity onPress={handleLogin}>
                 <Text style={styles.buttonText}>Criar Conta</Text>
               </TouchableOpacity>
             </Link>
@@ -199,6 +169,17 @@ const styles = StyleSheet.create({
   icon: {
     paddingRight: 15,
   },
+  password: {
+    height: 47,
+    width: "100%",
+    borderRadius: 10,
+    marginBottom: 20,
+    backgroundColor: "#F3F3F3",
+    paddingLeft: 15,
+    fontFamily: "Poppins_400Regular",
+    fontSize: 16,
+    textAlignVertical: "center",
+  }
 });
 
 export default Page;
