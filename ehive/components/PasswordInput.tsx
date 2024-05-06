@@ -4,9 +4,13 @@ import { Ionicons } from "@expo/vector-icons";
 
 interface PasswordInputProps {
   onChangeText: (text: string) => void;
+  placeholder?: string;
 }
 
-const PasswordInput: React.FC<PasswordInputProps> = ({ onChangeText }) => {
+const PasswordInput: React.FC<PasswordInputProps> = ({
+  onChangeText,
+  placeholder,
+}) => {
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -14,12 +18,13 @@ const PasswordInput: React.FC<PasswordInputProps> = ({ onChangeText }) => {
     setPassword(text);
     onChangeText(text);
   };
+
   return (
     <View style={styles.container}>
       <TextInput
         style={styles.input}
         placeholderTextColor="#CDCDCD"
-        placeholder="Senha"
+        placeholder={placeholder || "Senha"}
         autoCapitalize="none"
         autoCorrect={false}
         clearButtonMode="always"
