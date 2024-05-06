@@ -4,20 +4,26 @@ import * as SecureStore from "expo-secure-store";
 
 interface AuthProps {
   authState?: {
-    token: string | null;
+    email: string | null;
+    password: string | null;
     authenticated: boolean | null;
     isLoaded: boolean;
   };
-  onRegister?: (email: string, password: string) => Promise<any>;
+  onRegister?: (email: string, name: string, password: string) => Promise<any>;
   onLogin?: (email: string, password: string) => Promise<any>;
   onLogout?: () => Promise<any>;
 }
 
-const TOKEN_KEY = "my-jwt";
-export const API_URL =
-  "https://us-central1-perfect-altar-420513.cloudfunctions.net";
+const EMAIL_USER = "user_email";
+const PASSWORD_USER = "user_password";
+
 const AuthContext = createContext<AuthProps>({
-  authState: { token: null, authenticated: null, isLoaded: false },
+  authState: {
+    email: null,
+    password: null,
+    authenticated: null,
+    isLoaded: false,
+  },
 });
 
 export const useAuth = () => {
@@ -26,23 +32,31 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }: any) => {
   const [authState, setAuthState] = useState<{
-    token: string | null;
+    email: string | null;
+    password: string | null;
     authenticated: boolean | null;
     isLoaded: boolean;
   }>({
-    token: null,
+    email: null,
+    password: null,
     authenticated: null,
     isLoaded: false,
   });
 
   useEffect(() => {
     const loadToken = async () => {
-      const token = await SecureStore.getItemAsync(TOKEN_KEY);
-      if (token) {
-        axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-        setAuthState({ token, authenticated: true, isLoaded: true });
+      const email = await SecureStore.getItemAsync(EMAIL_USER);
+      const password = await SecureStore.getItemAsync(PASSWORD_USER);
+      if (email && password) {
+        setAuthState({ email, password, authenticated: true, isLoaded: true });
+      } else {
+        setAuthState({
+          email: null,
+          password: null,
+          authenticated: false,
+          isLoaded: true,
+        });
       }
-      setAuthState({ token: null, authenticated: false, isLoaded: true });
     };
 
     loadToken();
@@ -50,11 +64,19 @@ export const AuthProvider = ({ children }: any) => {
 
   const register = async (email: string, name: string, password: string) => {
     try {
-      return await axios.post(`${API_URL}/hive-sign-up-user`, {
-        email,
-        name,
-        password,
-      });
+      const response = await axios.post(
+        `${process.env.EXPO_PUBLIC_API_URL}/hive-sign-up-user`,
+        {
+          email,
+          name,
+          password,
+        }
+      );
+
+      if (response.status !== 200) {
+        return { error: true, msg: response.data.message };
+      }
+      return response.status;
     } catch (error) {
       return { error: true, msg: (error as any).response.data.message };
     }
@@ -63,23 +85,32 @@ export const AuthProvider = ({ children }: any) => {
   const login = async (email: string, password: string) => {
     try {
       console.log("Login request", email, password);
-      const response = await axios.post(`${API_URL}/hive-login-user`, {
-        email,
-        password,
-      });
+      console.log("API URL", process.env.EXPO_PUBLIC_API_URL);
+      const response = await axios.post(
+        `${process.env.EXPO_PUBLIC_API_URL}/hive-login-user`,
+        {
+          email,
+          password,
+        }
+      );
 
-      console.log("Login response", response.data);
+      console.log("Login response", response);
+
+      if (response.status !== 200) {
+        console.log("Login error", response);
+        return { error: true, msg: response.data.message };
+      }
+
+      console.log("Login response", response.status);
       setAuthState({
-        token: response.data.token,
+        email: email,
+        password: password,
         authenticated: true,
         isLoaded: true,
       });
 
-      axios.defaults.headers.common[
-        "Authorization"
-      ] = `Bearer ${response.data.token}`;
-
-      await SecureStore.setItemAsync(TOKEN_KEY, response.data.token);
+      await SecureStore.setItemAsync(EMAIL_USER, email);
+      await SecureStore.setItemAsync(PASSWORD_USER, password);
       return response;
     } catch (error) {
       return { error: true, msg: (error as any).response.data.message };
@@ -87,9 +118,14 @@ export const AuthProvider = ({ children }: any) => {
   };
 
   const logout = async () => {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
-    axios.defaults.headers.common["Authorization"] = "";
-    setAuthState({ token: null, authenticated: false, isLoaded: true });
+    await SecureStore.deleteItemAsync(EMAIL_USER);
+    await SecureStore.deleteItemAsync(PASSWORD_USER);
+    setAuthState({
+      email: null,
+      password: null,
+      authenticated: false,
+      isLoaded: true,
+    });
   };
 
   const value = {
