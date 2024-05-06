@@ -11,37 +11,44 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Button,
+  Alert,
 } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Link} from "expo-router";
+import { Link, router } from "expo-router";
 import { defaultStyles } from "@/constants/Styles";
-
-
-
+import HeaderBanner from "@/components/HeaderBanner";
 
 const Page = () => {
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [email, setEmail] = React.useState("");
-  const [username, setUsername] = React.useState("");
+  const [name, setName] = React.useState("");
 
   const dismissKeyboard = () => {
     Keyboard.dismiss();
   };
 
   const handleLogin = () => {
-    // TODO: INTEGRAR COM O BACKEND / AUTHCONTEXT
-    console.log("Email:", email);
-    console.log("Username:", username);
+    if (!name || !email) {
+      Alert.alert("Oops", "Preencha todos os campos antes de continuar");
+      return;
+    }
+    if (Keyboard.isVisible()) Keyboard.dismiss();
+
+    router.push(
+      `/signupsenha?email=${encodeURIComponent(
+        email
+      )}&name=${encodeURIComponent(name)}`
+    );
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      <HeaderBanner title="Criação de Conta" />
       <TouchableWithoutFeedback onPress={dismissKeyboard}>
         <KeyboardAvoidingView
           style={styles.container}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 1}
         >
           {assets && (
             <View style={styles.logo}>
@@ -69,11 +76,9 @@ const Page = () => {
               Vamos começar!
             </Text>
             <Text style={styles.description}>
-          Escolha seu nome de usuário e seu melhor endereço de e-mail,
-          se precisar redefinir sua senha no futuro, ele será necessário
-          </Text>
-            
-            
+              Digite seu nome e seu melhor endereço de e-mail, se precisar
+              redefinir sua senha no futuro, ele será necessário
+            </Text>
 
             <TextInput
               style={{
@@ -88,15 +93,15 @@ const Page = () => {
                 textAlignVertical: "center",
               }}
               placeholderTextColor={"#CDCDCD"}
-              placeholder="Nome de Usuário"
+              placeholder="Nome"
               autoCapitalize="none"
               autoCorrect={false}
               clearButtonMode="always"
               keyboardType="email-address"
-              value={username}
-              onChangeText={setUsername}
+              value={name}
+              onChangeText={setName}
             />
-                        <TextInput
+            <TextInput
               style={{
                 height: 47,
                 width: "100%",
@@ -117,16 +122,14 @@ const Page = () => {
               value={email}
               onChangeText={setEmail}
             />
-            <Link
-              href="/signupsenha"
+
+            <TouchableOpacity
+              onPress={handleLogin}
               style={[defaultStyles.button, defaultStyles.shadow]}
-              asChild
             >
-              <TouchableOpacity>
-                <Text style={styles.buttonText}>Próximo</Text>
-              </TouchableOpacity>
-            </Link>
-            
+              <Text style={styles.buttonText}>Próximo</Text>
+            </TouchableOpacity>
+
             <Text
               style={{
                 color: "#000",
@@ -179,7 +182,7 @@ const styles = StyleSheet.create({
     color: "#AAAAAA",
     textAlign: "justify",
     marginTop: 10,
-    marginBottom:10 ,
+    marginBottom: 10,
     fontSize: 16,
     fontFamily: "Poppins_400Regular",
   },

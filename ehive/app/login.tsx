@@ -10,6 +10,7 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
+  Alert,
 } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -28,11 +29,27 @@ const Page = () => {
     Keyboard.dismiss();
   };
 
-  const handleLogin = () => {
-    // TODO: INTEGRAR COM O BACKEND / AUTHCONTEXT
+  const handleLogin = async () => {
     console.log("Email:", email);
     console.log("Password:", password);
-    onLogin && onLogin(email, password);
+
+    const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert("Login", "Digite um email válido");
+      return;
+    }
+
+    if (!email || !password) {
+      Alert.alert("Login", "Preencha todos os campos antes de continuar");
+      return;
+    }
+
+    if (onLogin) {
+      const response = await onLogin(email, password);
+      if (response.error === true) {
+        Alert.alert("Erro ao logar", response.msg);
+      }
+    }
   };
 
   return (
@@ -41,7 +58,6 @@ const Page = () => {
         <KeyboardAvoidingView
           style={styles.container}
           behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 1}
         >
           {assets && (
             <View style={styles.logo}>
@@ -92,7 +108,7 @@ const Page = () => {
               onChangeText={setEmail}
             />
 
-            <PasswordInput onChangeText={setPassword} />
+            <PasswordInput placeholder="Senha" onChangeText={setPassword} />
 
             <Link href="/recoverPassword" style={{ alignSelf: "flex-end" }}>
               <Text

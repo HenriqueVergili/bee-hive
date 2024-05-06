@@ -4,46 +4,69 @@ import {
   Text,
   StyleSheet,
   Image,
-  TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
-  Button,
+  Alert,
 } from "react-native";
-import React, { useState } from "react";
+import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Link} from "expo-router";
+import { Link, router } from "expo-router";
 import { defaultStyles } from "@/constants/Styles";
-import { Ionicons } from "@expo/vector-icons";
 import PasswordInput from "@/components/PasswordInput";
-
-interface PasswordInputProps {
-  onChangeText: (text: string) => void;
-}
+import HeaderBanner from "@/components/HeaderBanner";
+import { useRoute } from "@react-navigation/native";
+import { useAuth } from "./context/AuthContext";
 
 const Page = () => {
+  const route = useRoute();
+  const { email, name } = route.params as { email: string; name: string };
+  const { onRegister } = useAuth();
+  console.log("passou", email, name);
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [senha1, setSenha1] = React.useState("");
   const [senha2, setSenha2] = React.useState("");
-  const [error, setError] = React.useState("");
+  // const [error, setError] = React.useState("");
 
   const dismissKeyboard = () => {
     Keyboard.dismiss();
   };
 
-  const handleLogin = () => {
+  const handleSignup = async () => {
     if (senha1 !== senha2) {
-      setError("As senhas não correspondem");
+      Alert.alert("Criação de Conta", "As senhas não correspondem");
+      // setError("As senhas não correspondem");
       return;
     }
-    
+
+    if (senha1.length < 6) {
+      Alert.alert(
+        "Criação de Conta",
+        "A senha deve ter no mínimo 6 caracteres"
+      );
+      // setError("A senha deve ter no mínimo 6 caracteres");
+      return;
+    }
+
+    if (Keyboard.isVisible()) Keyboard.dismiss();
+
+    if (onRegister) {
+      const response = await onRegister(email, name, senha1);
+      if (response === 200) {
+        router.push("/login");
+      } else {
+        Alert.alert("Erro", response.msg);
+      }
+    }
+
     // Continuar com o processo de login aqui
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      <HeaderBanner title="Criação de Conta" />
       <TouchableWithoutFeedback onPress={dismissKeyboard}>
         <KeyboardAvoidingView
           style={styles.container}
@@ -73,30 +96,31 @@ const Page = () => {
                 marginTop: 20,
               }}
             >
-              Escolhas sua senha
+              Escolha sua senha
             </Text>
             <Text style={styles.description}>
-              Agora está na hora de escolher sua senha! Certifique-se de ser uma senha segura para proteger sua conta
-            </Text>     
-            <View style={styles.password}> 
-              <PasswordInput onChangeText={setSenha1}/> 
-            </View>       
+              Agora está na hora de escolher sua senha! Certifique-se de ser uma
+              senha segura para proteger sua conta
+            </Text>
+            <View style={styles.password}>
+              <PasswordInput placeholder="Senha" onChangeText={setSenha1} />
+            </View>
 
-            <View style={styles.password}> 
-              <PasswordInput onChangeText={setSenha2}/> 
-            </View>  
+            <View style={styles.password}>
+              <PasswordInput
+                placeholder="Repita sua senha"
+                onChangeText={setSenha2}
+              />
+            </View>
 
-            {error !== "" && <Text style={{ color: "red" }}>{error}</Text>}
-            <Link
-              href="/login" // Substitua pelo href da sua tela de login
+            {/* {error !== "" && <Text style={{ color: "red" }}>{error}</Text>} */}
+            <TouchableOpacity
+              onPress={handleSignup}
               style={[defaultStyles.button, defaultStyles.shadow]}
-              asChild
             >
-              <TouchableOpacity onPress={handleLogin}>
-                <Text style={styles.buttonText}>Criar Conta</Text>
-              </TouchableOpacity>
-            </Link>
-            
+              <Text style={styles.buttonText}>Criar Conta</Text>
+            </TouchableOpacity>
+
             <Text
               style={{
                 color: "#000",
@@ -149,7 +173,7 @@ const styles = StyleSheet.create({
     color: "#AAAAAA",
     textAlign: "justify",
     marginTop: 10,
-    marginBottom:10 ,
+    marginBottom: 10,
     fontSize: 16,
     fontFamily: "Poppins_400Regular",
   },
@@ -179,7 +203,7 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_400Regular",
     fontSize: 16,
     textAlignVertical: "center",
-  }
+  },
 });
 
 export default Page;
