@@ -73,11 +73,15 @@ const InitialLayout = () => {
   }, [loaded, authState?.isLoaded]);
 
   useEffect(() => {
+    console.log("InitialLayout", loaded, authState?.isLoaded);
+    console.log("segments", segments);
+    console.log("authState", authState);
     if (!loaded || authState?.isLoaded === false) return;
 
     const publicRoutes = [
       "/login",
       "/signup",
+      "/signupsenha",
       "/monitoringLanding",
       "/notifyLanding",
       "/index",
@@ -114,6 +118,7 @@ const InitialLayout = () => {
       <Stack.Screen name="notifyLanding" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="signup" options={{ headerShown: false }} />
+      <Stack.Screen name="signupsenha" options={{ headerShown: false }} />
       <Stack.Screen
         name="recoverPassword"
         options={{ title: "Esqueci minha senha", presentation: "modal" }}

@@ -1,5 +1,5 @@
 export default {
-  primary: "#3D38ED",
+  primary: "#FFB300",
   primaryMuted: "#C9C8FA",
   background: "#FFB300",
   dark: "#141518",
