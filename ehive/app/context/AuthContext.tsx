@@ -73,11 +73,12 @@ export const AuthProvider = ({ children }: any) => {
         }
       );
 
-      if (response.status !== 200) {
+      if (response.status !== 201) {
         return { error: true, msg: response.data.message };
       }
       return response.status;
     } catch (error) {
+      console.error("Error register", error);
       return { error: true, msg: (error as any).response.data.message };
     }
   };

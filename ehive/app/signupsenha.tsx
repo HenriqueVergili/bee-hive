@@ -57,7 +57,8 @@ const Page = () => {
       if (response === 200) {
         router.push("/login");
       } else {
-        Alert.alert("Erro", response.msg);
+        Alert.alert("Erro", response);
+        console.error("Erro ao criar conta", response);
       }
     }
 
