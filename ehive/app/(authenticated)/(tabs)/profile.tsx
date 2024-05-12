@@ -1,12 +1,33 @@
-import { View, Text, Button, StyleSheet } from "react-native";
-import React from "react";
+import { View, Text, Button, StyleSheet, Image } from "react-native";
+import React, { useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
+import { defaultStyles } from "@/constants/Styles";
 
 const Page = () => {
+  const data = {
+    user: {
+      name: "Joel Ribeiro",
+      description: "Sou um Apicultor amador com colmeias no jardim.",
+      avatar: "https://i.pravatar.cc/100",
+    },
+  };
   const { onLogout } = useAuth();
+  const [user, setUser] = useState(data.user);
+  const [hives, setHives] = useState(3);
+  const [bees, setBees] = useState(2);
+
+  const getHives = async () => {
+    // const response = await api.get("/apiaries");
+    // setHives(response.data.length);
+  };
+
+  const getBees = async () => {
+    // const response = await api.get("/bees");
+    // setBees(response.data.length);
+  };
 
   const logout = async () => {
     if (!onLogout) return;
@@ -17,8 +38,42 @@ const Page = () => {
   return (
     <SafeAreaView style={styles.container}>
       <MainHeader title="Perfil do Usuário" />
-      <Text>Page</Text>
-      <Button title="Logout" onPress={logout} />
+      <View style={styles.mainContainer}>
+        <View style={styles.userInfoContainer}>
+          <View
+            style={{
+              width: "50%",
+            }}
+          >
+            <Text style={{ fontSize: 20 }}>{user.name}</Text>
+            <Text style={styles.textDescription}>{user.description}</Text>
+          </View>
+          <View style={styles.imageContainer}>
+            <Image
+              source={{ uri: user.avatar }}
+              style={styles.avatarImage}
+              resizeMethod="resize"
+              resizeMode="contain"
+            />
+          </View>
+        </View>
+
+        <View style={[styles.firstBanner, defaultStyles.shadow]}>
+          <Text style={styles.bannerText}>{hives} Apiários registrados</Text>
+        </View>
+
+        <View style={[styles.secondBanner, defaultStyles.shadow]}>
+          <Text style={styles.bannerText}>{bees} Tipos de abelhas</Text>
+        </View>
+
+        <View style={styles.buttonsContainer}>
+          <Button
+            title="Editar"
+            onPress={() => router.push("../editProfile")}
+          />
+          <Button title="Sair" onPress={logout} />
+        </View>
+      </View>
     </SafeAreaView>
   );
 };
@@ -27,6 +82,45 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFB300",
+  },
+  mainContainer: {
+    marginTop: 15,
+    backgroundColor: "#FFF",
+    width: "95%",
+    alignSelf: "center",
+    borderRadius: 20,
+    padding: 20,
+  },
+  imageContainer: { width: "50%", alignItems: "center" },
+  userInfoContainer: { flexDirection: "row", justifyContent: "space-between" },
+  avatarImage: { width: 100, height: 100, borderRadius: 50 },
+  textDescription: { fontSize: 16, color: "gray", flexWrap: "wrap" },
+  firstBanner: {
+    marginTop: 50,
+    borderWidth: 0.5,
+    alignSelf: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    width: "95%",
+    height: 47,
+  },
+  secondBanner: {
+    marginTop: 25,
+    borderWidth: 0.5,
+    alignSelf: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    width: "95%",
+    height: 47,
+  },
+  bannerText: {
+    fontSize: 20,
+    textAlign: "center",
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 20,
   },
 });
 export default Page;
