@@ -14,7 +14,7 @@ const HeaderBanner = ({ title }: { title: string }) => {
               source={{
                 uri: assets[0].uri,
               }}
-              style={[styles.logo, ...[defaultStyles.shadow]]}
+              style={[styles.logo]}
               resizeMode="cover"
             />
           )}
