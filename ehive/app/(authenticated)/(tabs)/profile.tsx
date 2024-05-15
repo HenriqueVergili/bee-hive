@@ -1,4 +1,11 @@
-import { View, Text, Button, StyleSheet, Image } from "react-native";
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+} from "react-native";
 import React, { useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { router } from "expo-router";
@@ -58,20 +65,32 @@ const Page = () => {
           </View>
         </View>
 
-        <View style={[styles.firstBanner, defaultStyles.shadow]}>
+        <View style={[styles.firstBanner]}>
           <Text style={styles.bannerText}>{hives} Apiários registrados</Text>
         </View>
 
-        <View style={[styles.secondBanner, defaultStyles.shadow]}>
+        <View style={[styles.secondBanner]}>
           <Text style={styles.bannerText}>{bees} Tipos de abelhas</Text>
         </View>
 
         <View style={styles.buttonsContainer}>
-          <Button
-            title="Editar"
+          <TouchableOpacity
+            style={[styles.button, defaultStyles.shadow]}
             onPress={() => router.push("../editProfile")}
-          />
-          <Button title="Sair" onPress={logout} />
+          >
+            <Text style={styles.buttonText}>Editar</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.button,
+              defaultStyles.shadow,
+              { backgroundColor: "#C30a0a" },
+            ]}
+            onPress={logout}
+          >
+            <Text style={styles.buttonText}>Sair</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
@@ -121,6 +140,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 20,
+  },
+  button: {
+    backgroundColor: "#FFB300",
+    borderRadius: 10,
+    width: "25%",
+    height: 40,
+    marginTop: 20,
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  buttonText: {
+    color: "white",
+    textAlign: "center",
+    fontSize: 16,
+    marginTop: 5,
+    fontFamily: "Poppins_900Black",
   },
 });
 export default Page;
