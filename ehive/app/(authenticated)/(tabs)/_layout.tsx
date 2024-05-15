@@ -10,6 +10,7 @@ const Layout = () => {
         tabBarActiveTintColor: Colors.primary,
         headerShown: false,
         tabBarShowLabel: false,
+        tabBarHideOnKeyboard: true,
       }}
     >
       <Tabs.Screen
@@ -22,7 +23,7 @@ const Layout = () => {
         }}
       />
       <Tabs.Screen
-        name="hive"
+        name="addHive"
         options={{
           headerShown: false,
           tabBarIcon: ({ color }) => (
