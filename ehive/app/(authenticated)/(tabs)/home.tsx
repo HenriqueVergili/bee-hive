@@ -7,13 +7,11 @@ import Circle from "@/components/CircleBorder";
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { router } from "expo-router";
 
-interface CircleProps {
-  value: number;
-}
 const Page = () => {
 
   return (
     <ScrollView style={styles.container}>
+      <MainHeader title="Bem vindo, usuário" />
       <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
         <View style={styles.mainContainer}>
             <View style={styles.textContainer}>
@@ -45,16 +43,18 @@ const Page = () => {
             </View>
         </View>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
+        
       <View style={styles.mainContainer}>
           <View style={styles.textContainer}>
             <Text style={styles.text}>Apiário Sorocaba</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View>
-            <Circle type="temperatura" value ={28} unit="ºC"/>
+            <TouchableOpacity onPress={() => router.push("../tempMonitoring") }>
+              <View>
+                <Circle type="temperatura" value ={28} unit="ºC"/>
               </View>
               <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Temperatura</Text>
+            </TouchableOpacity>
           </View>
           <View style={styles.insideContainer}>
             <View>
@@ -75,7 +75,6 @@ const Page = () => {
               <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Produção</Text>
           </View>
       </View>
-      </TouchableOpacity>
       <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
       <View style={styles.mainContainer}>
           <View style={styles.textContainer}>
@@ -121,7 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
     width: "85%",
     alignSelf: "center",
-    borderRadius: 20,
+    borderRadius: 10,
     padding: 15,
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -131,9 +130,9 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginHorizontal: 10,
     backgroundColor: "#FFB300",
-    width: "40%",
+    width: "43%",
     alignSelf: "center",
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 20,
   },
 

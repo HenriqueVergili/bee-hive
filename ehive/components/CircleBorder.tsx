@@ -57,8 +57,8 @@ interface CircleProps {
 
 const styles = StyleSheet.create({
     circle: {
-      width: 65,
-      height: 65,
+      width: 70,
+      height: 70,
       backgroundColor:'white',
       borderRadius: 40,
       borderWidth: 4,
