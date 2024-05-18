@@ -50,24 +50,24 @@ interface CircleProps {
 
   return (
     <View style={[styles.circle, { borderColor }]}>
-      <Text style={styles.text}>{value} {unit}</Text>
+      <Text style={styles.text}>{value}{unit}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
     circle: {
-      width: 45,
-      height: 45,
+      width: 65,
+      height: 65,
       backgroundColor:'white',
-      borderRadius: 20,
-      borderWidth: 3,
+      borderRadius: 40,
+      borderWidth: 4,
       borderStyle: 'solid',
       alignSelf: "center",
       justifyContent: 'center',
     },
     text: {
-      fontSize: 15,
+      fontSize: 18,
       textAlign: 'center'
     },
   });

@@ -1,94 +1,112 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import React, { useState } from "react";
 import MainHeader from "@/components/MainHeader";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScrollView } from "react-native-gesture-handler";
 import Circle from "@/components/CircleBorder";
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { router } from "expo-router";
 
 interface CircleProps {
   value: number;
 }
 const Page = () => {
+
   return (
     <ScrollView style={styles.container}>
+      <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
+        <View style={styles.mainContainer}>
+            <View style={styles.textContainer}>
+              <Text style={styles.text}>Apiário Rio</Text>
+            </View>
+            <View style={styles.insideContainer}>
+              <View>
+              <Circle type="temperatura" value ={34} unit="ºC"/>
+                </View>
+                <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Temperatura</Text>
+            </View>
+            <View style={styles.insideContainer}>
+              <View>
+              <Circle type="umidade" value ={55} unit="%"/>
+                </View>
+                <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Umidade</Text>
+            </View>
+            <View style={styles.insideContainer}>
+              <View>
+              <Circle type="som" value ={40} unit="dB"/>
+                </View>
+                <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Som</Text>
+            </View>
+            <View style={styles.insideContainer}>
+              <View>
+              <Circle type="peso" value ={12} unit="kg"/>
+                </View>
+                <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Produção</Text>
+            </View>
+        </View>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
       <View style={styles.mainContainer}>
-          <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
-            <Circle type="temperatura" value ={34} unit="ºC"/>
-              </View>
-              <Text style={{fontSize:15, textAlign: 'center'}}>Temp</Text>
+          <View style={styles.textContainer}>
+            <Text style={styles.text}>Apiário Sorocaba</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
-            <Circle type="umidade" value ={55} unit="%"/>
-              </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Umidade</Text>
-          </View>
-          <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
-            <Circle type="som" value ={40} unit="dB"/>
-              </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Som</Text>
-          </View>
-          <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
-            <Circle type="peso" value ={12} unit="kg"/>
-              </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Produção</Text>
-          </View>
-      </View>
-      <View style={styles.mainContainer}>
-          <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="temperatura" value ={28} unit="ºC"/>
               </View>
-              <Text style={{fontSize:15, textAlign: 'center'}}>Temp</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Temperatura</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="umidade" value ={40} unit="%"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Umidade</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Umidade</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="som" value ={55} unit="dB"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Som</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Som</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="peso" value ={8} unit="kg"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Produção</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Produção</Text>
           </View>
       </View>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => router.push("../hiveMonitoring") }>
       <View style={styles.mainContainer}>
+          <View style={styles.textContainer}>
+            <Text style={styles.text}>Apiário Congo</Text>
+          </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="temperatura" value ={39} unit="ºC"/>
               </View>
-              <Text style={{fontSize:15, textAlign: 'center'}}>Temp</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Temperatura</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="umidade" value ={70} unit="%"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Umidade</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Umidade</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="som" value ={65} unit="dB"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Som</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Som</Text>
           </View>
           <View style={styles.insideContainer}>
-            <View style={styles.containerCircle}>
+            <View>
             <Circle type="peso" value ={90} unit="kg"/>
               </View>
-              <Text style={{fontSize:15,textAlign: 'center'}}>Produção</Text>
+              <Text style={{fontSize:15, textAlign: 'center', marginTop:4}}>Produção</Text>
           </View>
       </View>
+      </TouchableOpacity>
     </ScrollView>
   );
 };
@@ -104,13 +122,14 @@ const styles = StyleSheet.create({
     width: "85%",
     alignSelf: "center",
     borderRadius: 20,
-    padding: 20,
+    padding: 15,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: "space-between"
   },
   insideContainer: {
     marginTop: 20,
+    marginHorizontal: 10,
     backgroundColor: "#FFB300",
     width: "40%",
     alignSelf: "center",
@@ -118,16 +137,13 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
-  containerCircle:{
-    width: 45,
-    height: 45,
-    backgroundColor:'white',
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: 'red',
-    borderStyle: 'solid',
-    alignSelf: "center",
-    justifyContent: 'center',
+  textContainer: {
+    width: '100%',
+    alignItems: 'flex-start',
+  },
+  text: {
+    fontSize: 25,
+    textAlign: 'center',
   },
 });
 
