@@ -109,6 +109,7 @@ const Page = () => {
               >
                 <TextInput
                   placeholder="ID"
+                  placeholderTextColor={"#606060"}
                   onChangeText={(text) => setId(text)}
                   value={id}
                   style={{
@@ -168,6 +169,7 @@ const Page = () => {
             >
               <TextInput
                 placeholder="Nome"
+                placeholderTextColor={"#606060"}
                 onChangeText={(text) => setName(text)}
                 value={name}
                 style={{

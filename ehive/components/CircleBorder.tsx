@@ -1,74 +1,75 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
 interface CircleProps {
-    type: 'temperatura' | 'peso' | 'umidade'| 'som';
-    value: number;
-    unit: string;
+  type: "temperatura" | "peso" | "umidade" | "som";
+  value: number;
+  unit: string;
+}
 
-  }
-  
-  const Circle = ({ type, value, unit }: CircleProps) => {
-    let borderColor;
-    if (type === 'temperatura') {
-      if (value >= 30 && value <= 35) {
-        borderColor = 'green';
-      } else if (value >= 36 && value <= 38) {
-        borderColor = 'yellow';
-      } else if (value >= 25 && value < 30) {
-        borderColor = 'yellow';
-      } else {
-        borderColor = 'red';
-      }
-    } else if (type === 'peso') {
-      if (value >= 6 && value <= 10) {
-        borderColor = 'yellow';
-      } else if (value >= 10 && value <= 15) {
-        borderColor = 'green';
-      } else {
-        borderColor = 'red';
-      }
-    } else if (type === 'umidade') {
-        if (value >= 40 && value <= 50) {
-            borderColor = 'yellow';
-        } else if (value >= 60 && value < 65) {
-            borderColor = 'yellow';
-        } else if (value >= 50 && value <= 60) {
-            borderColor = 'green';
-        } else {
-            borderColor = 'red';
-        }
-    } else if (type === 'som') {
-        if (value >= 50 && value <= 60) {
-            borderColor = 'yellow';
-        } else if (value >= 30 && value <= 50) {
-            borderColor = 'green';
-        } else {
-            borderColor = 'red';
-        }
+const Circle = ({ type, value, unit }: CircleProps) => {
+  let borderColor;
+  if (type === "temperatura") {
+    if (value >= 30 && value <= 35) {
+      borderColor = "green";
+    } else if (value >= 36 && value <= 38) {
+      borderColor = "#FFE500";
+    } else if (value >= 25 && value < 30) {
+      borderColor = "#FFE500";
+    } else {
+      borderColor = "red";
     }
-      
+  } else if (type === "peso") {
+    if (value >= 6 && value <= 10) {
+      borderColor = "#FFE500";
+    } else if (value >= 10 && value <= 15) {
+      borderColor = "green";
+    } else {
+      borderColor = "red";
+    }
+  } else if (type === "umidade") {
+    if (value >= 40 && value <= 50) {
+      borderColor = "#FFE500";
+    } else if (value >= 60 && value < 65) {
+      borderColor = "#FFE500";
+    } else if (value >= 50 && value <= 60) {
+      borderColor = "green";
+    } else {
+      borderColor = "red";
+    }
+  } else if (type === "som") {
+    if (value >= 50 && value <= 60) {
+      borderColor = "#FFE500";
+    } else if (value >= 30 && value <= 50) {
+      borderColor = "green";
+    } else {
+      borderColor = "red";
+    }
+  }
 
   return (
     <View style={[styles.circle, { borderColor }]}>
-      <Text style={styles.text}>{value}{unit}</Text>
+      <Text style={styles.text}>
+        {value}
+        {unit}
+      </Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-    circle: {
-      width: 70,
-      height: 70,
-      backgroundColor:'white',
-      borderRadius: 40,
-      borderWidth: 4,
-      borderStyle: 'solid',
-      alignSelf: "center",
-      justifyContent: 'center',
-    },
-    text: {
-      fontSize: 18,
-      textAlign: 'center'
-    },
-  });
+  circle: {
+    width: 70,
+    height: 70,
+    backgroundColor: "white",
+    borderRadius: 40,
+    borderWidth: 4,
+    borderStyle: "solid",
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  text: {
+    fontSize: 18,
+    textAlign: "center",
+  },
+});
 export default Circle;

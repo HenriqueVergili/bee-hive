@@ -119,8 +119,14 @@ const InitialLayout = () => {
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="signup" options={{ headerShown: false }} />
       <Stack.Screen name="signupsenha" options={{ headerShown: false }} />
-      <Stack.Screen name="(authenticated)/hiveMonitoring" options={{ headerShown: false }} />
-      <Stack.Screen name="(authenticated)/tempMonitoring" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(authenticated)/hiveMonitoring"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(authenticated)/tempMonitoring"
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="recoverPassword"
         options={{ title: "Esqueci minha senha", presentation: "modal" }}
