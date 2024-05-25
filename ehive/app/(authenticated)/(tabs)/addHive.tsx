@@ -10,7 +10,7 @@ import {
   Alert,
   ActivityIndicator,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { TextInput } from "react-native-gesture-handler";
@@ -19,9 +19,11 @@ import DropDownPicker from "react-native-dropdown-picker";
 import * as ImagePicker from "expo-image-picker";
 import { defaultStyles } from "@/constants/Styles";
 import ImagePickerModal from "@/components/ImagePickerModal";
+import { Skeleton } from "moti/skeleton";
 
 const Page = () => {
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [image, setImage] = useState(null);
@@ -79,6 +81,14 @@ const Page = () => {
 
   const addHive = async () => {
     setLoading(true);
+    if (!id || !name || !value) {
+      Alert.alert(
+        "Erro",
+        "Preencha todos os campos de texto antes de continuar"
+      );
+      setLoading(false);
+      return;
+    }
     try {
       console.log("Adicionando apiário"); //TODO
       console.log("ID:", id);
@@ -93,35 +103,40 @@ const Page = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchBeeSpecies = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.EXPO_PUBLIC_API_URL}/hive-get-bee-species`
+        );
+        const data = await response.json();
+        const formattedData = data.map((item: any) => ({
+          label: item.name,
+          value: item.id,
+        }));
+        setItems(formattedData);
+        setInitialLoading(false);
+      } catch (error) {
+        Alert.alert("Erro", "Erro ao carregar espécies de abelhas");
+      }
+    };
+
+    fetchBeeSpecies();
+  }, []);
+
   return (
     <TouchableWithoutFeedback onPress={dismissKeyboard}>
       <SafeAreaView style={styles.container}>
-        <KeyboardAwareScrollView>
-          <MainHeader title="Adicionar Apiário" />
+        <MainHeader title="Adicionar Apiário" />
+        {initialLoading ? (
           <View style={styles.mainContainer}>
-            {/* Linha do ID */}
             <View style={styles.idContainer}>
-              <View
-                style={{
-                  width: "50%",
-                  justifyContent: "center",
-                }}
-              >
-                <TextInput
-                  placeholder="ID"
-                  placeholderTextColor={"#606060"}
-                  onChangeText={(text) => setId(text)}
-                  value={id}
-                  style={{
-                    backgroundColor: "#F3F3F3",
-                    color: "#000",
-                    fontSize: 20,
-                    width: "80%",
-                    height: 47,
-                    borderRadius: 10,
-                    textAlign: "center",
-                  }}
-                />
+              <View style={{ width: "50%", justifyContent: "center" }}>
+                <Skeleton
+                  height={47}
+                  width={"100%"}
+                  colorMode="light"
+                ></Skeleton>
               </View>
               <View
                 style={{
@@ -130,10 +145,15 @@ const Page = () => {
                   alignItems: "flex-start",
                   justifyContent: "center",
                   marginTop: 5,
+                  marginLeft: 10,
                 }}
               >
                 <Text
-                  style={{ fontSize: 15, fontFamily: "Poppins_400Regular" }}
+                  style={{
+                    fontSize: 15,
+                    fontFamily: "Poppins_400Regular",
+                    color: "lightgray",
+                  }}
                 >
                   Não sei meu ID
                 </Text>
@@ -147,7 +167,7 @@ const Page = () => {
                 >
                   <Text
                     style={{
-                      color: "#FFB300",
+                      color: "#F1F1F1",
                       fontSize: 14,
                       fontFamily: "Poppins_700Bold",
                     }}
@@ -158,7 +178,6 @@ const Page = () => {
               </View>
             </View>
 
-            {/* Linha do nome */}
             <View
               style={{
                 width: "100%",
@@ -167,88 +186,207 @@ const Page = () => {
                 marginTop: 20,
               }}
             >
-              <TextInput
-                placeholder="Nome"
-                placeholderTextColor={"#606060"}
-                onChangeText={(text) => setName(text)}
-                value={name}
-                style={{
-                  backgroundColor: "#F3F3F3",
-                  color: "#000",
-                  fontSize: 20,
-                  width: "100%",
-                  height: 47,
-                  borderRadius: 10,
-                  textAlign: "left",
-                  paddingLeft: 20,
-                }}
-              />
+              <Skeleton height={47} width={"100%"} colorMode="light"></Skeleton>
             </View>
 
-            {/* Linha do dropdown tipo de abelha */}
-            <DropDownPicker
-              open={open}
-              value={value}
-              items={items}
-              setOpen={setOpen}
-              setValue={setValue}
-              setItems={setItems}
-              style={{
-                backgroundColor: "#F3F3F3",
-                marginTop: 20,
-                borderWidth: 0,
-                paddingLeft: 20,
-              }}
-              textStyle={{ fontSize: 20 }}
-              placeholderStyle={{
-                color: "#606060",
-              }}
-              placeholder="Tipo de abelha"
-            />
-
-            {/* Linha de escolher imagem */}
             <View
-              style={{ width: "100%", alignItems: "center", marginTop: 20 }}
+              style={{
+                width: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+                marginTop: 20,
+              }}
             >
-              <TouchableOpacity
-                style={styles.imageContainer}
-                onPress={toggleModalChoices}
-              >
-                {image ? (
-                  <Image
-                    source={{ uri: image }}
-                    style={styles.image}
-                    resizeMethod="resize"
-                    resizeMode="contain"
+              <Skeleton height={47} width={"100%"} colorMode="light"></Skeleton>
+            </View>
+
+            <View
+              style={{
+                width: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+                marginTop: 20,
+              }}
+            >
+              <Skeleton height={200} width={200} colorMode="light"></Skeleton>
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.addButton,
+                defaultStyles.shadow,
+                { backgroundColor: "lightgray" },
+              ]}
+              disabled={true}
+            >
+              <ActivityIndicator color="white" size={"large"} />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <KeyboardAwareScrollView>
+            <View style={styles.mainContainer}>
+              {/* Linha do ID */}
+              <View style={styles.idContainer}>
+                <View
+                  style={{
+                    width: "50%",
+                    justifyContent: "center",
+                  }}
+                >
+                  <TextInput
+                    placeholder="ID"
+                    placeholderTextColor={"#606060"}
+                    onChangeText={(text) => setId(text)}
+                    value={id}
+                    style={{
+                      backgroundColor: "#F3F3F3",
+                      color: "#000",
+                      fontSize: 20,
+                      width: "80%",
+                      height: 47,
+                      borderRadius: 10,
+                      textAlign: "center",
+                    }}
                   />
+                </View>
+                <View
+                  style={{
+                    width: "50%",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    justifyContent: "center",
+                    marginTop: 5,
+                  }}
+                >
+                  <Text
+                    style={{ fontSize: 15, fontFamily: "Poppins_400Regular" }}
+                  >
+                    Não sei meu ID
+                  </Text>
+                  <TouchableOpacity
+                    style={{
+                      width: "100%",
+                      alignItems: "flex-start",
+                      justifyContent: "center",
+                    }}
+                    onPress={toggleModal}
+                  >
+                    <Text
+                      style={{
+                        color: "#FFB300",
+                        fontSize: 14,
+                        fontFamily: "Poppins_700Bold",
+                      }}
+                    >
+                      Clique aqui
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Linha do nome */}
+              <View
+                style={{
+                  width: "100%",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginTop: 20,
+                }}
+              >
+                <TextInput
+                  placeholder="Nome"
+                  placeholderTextColor={"#606060"}
+                  onChangeText={(text) => setName(text)}
+                  value={name}
+                  style={{
+                    backgroundColor: "#F3F3F3",
+                    color: "#000",
+                    fontSize: 20,
+                    width: "100%",
+                    height: 47,
+                    borderRadius: 10,
+                    textAlign: "left",
+                    paddingLeft: 20,
+                  }}
+                />
+              </View>
+
+              {/* Linha do dropdown tipo de abelha */}
+              <DropDownPicker
+                open={open}
+                value={value}
+                items={items}
+                setOpen={setOpen}
+                setValue={setValue}
+                setItems={setItems}
+                style={{
+                  backgroundColor: "#F3F3F3",
+                  marginTop: 20,
+                  borderWidth: 0,
+                  paddingLeft: 20,
+                }}
+                textStyle={{ fontSize: 20 }}
+                placeholderStyle={{
+                  color: "#606060",
+                }}
+                placeholder="Tipo de abelha"
+              />
+
+              {/* Linha de escolher imagem */}
+              <View
+                style={{ width: "100%", alignItems: "center", marginTop: 20 }}
+              >
+                <TouchableOpacity
+                  style={styles.imageContainer}
+                  onPress={toggleModalChoices}
+                >
+                  {image ? (
+                    <Image
+                      source={{ uri: image }}
+                      style={styles.image}
+                      resizeMethod="resize"
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <View>
+                      <Text style={styles.placeholder}>Adicionar Imagem</Text>
+
+                      <Text
+                        style={[
+                          styles.placeholder,
+                          { fontSize: 16, textAlign: "center" },
+                        ]}
+                      >
+                        (Opcional)
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              {/* Botão de concluir */}
+              <TouchableOpacity
+                style={[styles.addButton, defaultStyles.shadow]}
+                onPress={addHive}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="white" size={"large"} />
                 ) : (
-                  <Text style={styles.placeholder}>Adicionar Imagem</Text>
+                  <Text style={styles.addButtonText}>Salvar</Text>
                 )}
               </TouchableOpacity>
             </View>
-
-            {/* Botão de concluir */}
-            <TouchableOpacity
-              style={[styles.addButton, defaultStyles.shadow]}
-              onPress={addHive}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="white" size={"large"} />
-              ) : (
-                <Text style={styles.addButtonText}>Salvar</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-          <View style={{ height: 20 }}></View>
-          <ModalFindID isVisible={isModalVisible} onClose={toggleModal} />
-          <ImagePickerModal
-            isVisible={isModalChoicesVisible}
-            onClose={toggleModalChoices}
-            onGalleryPress={pickImage}
-            onCameraPress={openCamera}
-          />
-        </KeyboardAwareScrollView>
+            <View style={{ height: 20 }}></View>
+            <ModalFindID isVisible={isModalVisible} onClose={toggleModal} />
+            <ImagePickerModal
+              isVisible={isModalChoicesVisible}
+              onClose={toggleModalChoices}
+              onGalleryPress={pickImage}
+              onCameraPress={openCamera}
+            />
+          </KeyboardAwareScrollView>
+        )}
       </SafeAreaView>
     </TouchableWithoutFeedback>
   );
@@ -258,6 +396,42 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFB300",
+  },
+  headerSkeleton: {
+    width: "80%",
+    height: 40,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  idContainerSkeleton: {
+    width: "100%",
+    height: 50,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  textInputSkeleton: {
+    width: "100%",
+    height: 50,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  dropdownSkeleton: {
+    width: "100%",
+    height: 50,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  imageSkeleton: {
+    width: "100%",
+    height: 200,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  buttonSkeleton: {
+    width: "100%",
+    height: 50,
+    borderRadius: 10,
+    marginBottom: 20,
   },
   mainContainer: {
     marginTop: 15,
@@ -333,6 +507,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginTop: 5,
     fontFamily: "Poppins_900Black",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#FFB300",
   },
 });
 export default Page;
