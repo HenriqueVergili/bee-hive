@@ -1,0 +1,45 @@
+import React, { createContext, useState, useContext, ReactNode } from "react";
+
+interface User {
+  email: string;
+  name?: string;
+  description?: string;
+  avatar?: string;
+}
+
+interface UserContextType {
+  user: User | null;
+  setUser: (user: User | null) => void;
+  updateUser: (updatedUser: Partial<User>) => void;
+}
+
+const defaultUserContext: UserContextType = {
+  user: null,
+  setUser: () => {},
+  updateUser: () => {},
+};
+
+const UserContext = createContext<UserContextType>(defaultUserContext);
+
+interface UserProviderProps {
+  children: ReactNode;
+}
+
+export const UserProvider = ({ children }: UserProviderProps) => {
+  const [user, setUser] = useState<User | null>(null);
+
+  const updateUser = (updatedUser: Partial<User>) => {
+    setUser((prevUser) => {
+      if (!prevUser) return null;
+      return { ...prevUser, ...updatedUser };
+    });
+  };
+
+  return (
+    <UserContext.Provider value={{ user, setUser, updateUser }}>
+      {children}
+    </UserContext.Provider>
+  );
+};
+
+export const useUser = () => useContext(UserContext);

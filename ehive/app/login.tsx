@@ -11,6 +11,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,12 +19,15 @@ import { Link } from "expo-router";
 import { defaultStyles } from "@/constants/Styles";
 import PasswordInput from "@/components/PasswordInput";
 import { useAuth } from "./context/AuthContext";
+import { useUser } from "./context/UserContext";
 
 const Page = () => {
   const { onLogin } = useAuth();
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const { setUser } = useUser();
+  const [loading, setLoading] = React.useState(false);
 
   const dismissKeyboard = () => {
     Keyboard.dismiss();
@@ -45,9 +49,14 @@ const Page = () => {
     }
 
     if (onLogin) {
+      setLoading(true);
+      Keyboard.dismiss();
       const response = await onLogin(email, password);
+      setLoading(false);
       if (response.error === true) {
         Alert.alert("Erro ao logar", response.msg);
+      } else {
+        setUser({ email: email });
       }
     }
   };
@@ -110,7 +119,11 @@ const Page = () => {
 
             <PasswordInput placeholder="Senha" onChangeText={setPassword} />
 
-            <Link href="/recoverPassword" style={{ alignSelf: "flex-end" }}>
+            <Link
+              href="/recoverPassword"
+              style={{ alignSelf: "flex-end" }}
+              disabled={loading}
+            >
               <Text
                 style={{
                   color: "#FFB300",
@@ -129,8 +142,13 @@ const Page = () => {
                 { width: "90%" },
               ]}
               onPress={handleLogin}
+              disabled={loading}
             >
-              <Text style={styles.buttonText}>Entrar</Text>
+              {loading ? (
+                <ActivityIndicator color="white" size={"large"} />
+              ) : (
+                <Text style={styles.buttonText}>Entrar</Text>
+              )}
             </TouchableOpacity>
 
             <Text
@@ -149,6 +167,7 @@ const Page = () => {
                   alignSelf: "flex-end",
                   fontFamily: "Poppins_600SemiBold",
                 }}
+                disabled={loading}
               >
                 Cadastre-se
               </Link>
