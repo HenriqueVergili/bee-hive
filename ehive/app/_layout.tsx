@@ -25,6 +25,7 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { UserProvider } from "./context/UserContext";
 import LoadingAnimation from "@/components/LoadingAnimation";
 export {
   // Catch any errors thrown by the Layout component.
@@ -136,18 +137,24 @@ const InitialLayout = () => {
         name="(authenticated)/(tabs)"
         options={{ headerShown: false }}
       />
+      <Stack.Screen
+        name="(authenticated)/editProfile"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 };
 
 const RootLayoutNav = () => {
   return (
-    <AuthProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <StatusBar style="light" />
-        <InitialLayout />
-      </GestureHandlerRootView>
-    </AuthProvider>
+    <UserProvider>
+      <AuthProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <StatusBar style="light" />
+          <InitialLayout />
+        </GestureHandlerRootView>
+      </AuthProvider>
+    </UserProvider>
   );
 };
 
