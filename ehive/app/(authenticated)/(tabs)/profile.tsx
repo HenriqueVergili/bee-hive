@@ -5,13 +5,16 @@ import {
   StyleSheet,
   Image,
   TouchableOpacity,
+  Alert,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { defaultStyles } from "@/constants/Styles";
+import { useUser } from "@/app/context/UserContext";
+import { getHiveByUserEmail } from "@/services/apiService";
 
 const Page = () => {
   const data = {
@@ -22,25 +25,49 @@ const Page = () => {
     },
   };
   const { onLogout } = useAuth();
-  const [user, setUser] = useState(data.user);
+  const { user } = useUser();
   const [hives, setHives] = useState(3);
   const [bees, setBees] = useState(2);
 
-  const getHives = async () => {
-    // const response = await api.get("/apiaries");
-    // setHives(response.data.length);
+  const countUniqueBeeSpeciesTotal = (apiaries: any[]) => {
+    const uniqueSpeciesSet: Set<string> = new Set();
+
+    for (const apiary of apiaries) {
+      uniqueSpeciesSet.add(apiary.beeSpeciesId);
+    }
+
+    return uniqueSpeciesSet.size;
   };
 
-  const getBees = async () => {
-    // const response = await api.get("/bees");
-    // setBees(response.data.length);
+  const getHivesAndBeesCount = async () => {
+    if (!user) return;
+    await getHiveByUserEmail(user.email)
+      .then((data) => {
+        setHives(data.length);
+        setBees(countUniqueBeeSpeciesTotal(data));
+      })
+      .catch((error) => {
+        console.error("Erro ao obter dados do apiário:", error);
+        // Trate o erro aqui
+      });
   };
 
-  const logout = async () => {
+  const handleLogout = async () => {
     if (!onLogout) return;
     await onLogout();
     router.replace("/login");
   };
+
+  const logout = async () => {
+    Alert.alert("Logout", "Deseja realmente sair?", [
+      { text: "Não" },
+      { text: "Sim", onPress: handleLogout },
+    ]);
+  };
+
+  useEffect(() => {
+    getHivesAndBeesCount();
+  }, [user]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -52,12 +79,12 @@ const Page = () => {
               width: "50%",
             }}
           >
-            <Text style={{ fontSize: 20 }}>{user.name}</Text>
-            <Text style={styles.textDescription}>{user.description}</Text>
+            <Text style={{ fontSize: 20 }}>{user?.name}</Text>
+            <Text style={styles.textDescription}>{user?.description}</Text>
           </View>
           <View style={styles.imageContainer}>
             <Image
-              source={{ uri: user.avatar }}
+              source={{ uri: user?.avatar }}
               style={styles.avatarImage}
               resizeMethod="resize"
               resizeMode="contain"
@@ -65,13 +92,35 @@ const Page = () => {
           </View>
         </View>
 
-        <View style={[styles.firstBanner]}>
-          <Text style={styles.bannerText}>{hives} Apiários registrados</Text>
-        </View>
+        {hives !== 0 ? (
+          <>
+            <View style={[styles.firstBanner]}>
+              <Text style={styles.bannerText}>Não há apiários registrados</Text>
+            </View>
 
-        <View style={[styles.secondBanner]}>
-          <Text style={styles.bannerText}>{bees} Tipos de abelhas</Text>
-        </View>
+            <View style={[styles.secondBanner]}>
+              <Text style={styles.bannerText}>Não há espécies de abelhas</Text>
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={[styles.firstBanner]}>
+              <Text style={styles.bannerText}>
+                {hives} Apiários registrados
+              </Text>
+            </View>
+
+            <View style={[styles.secondBanner]}>
+              {bees > 1 ? (
+                <Text style={styles.bannerText}>
+                  {bees} Espécies de abelhas
+                </Text>
+              ) : (
+                <Text style={styles.bannerText}>{bees} Espécie de abelha</Text>
+              )}
+            </View>
+          </>
+        )}
 
         <View style={styles.buttonsContainer}>
           <TouchableOpacity

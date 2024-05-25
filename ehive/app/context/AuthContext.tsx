@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { useUser } from "./UserContext";
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
 
@@ -31,6 +32,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }: any) => {
+  const { setUser } = useUser();
   const [authState, setAuthState] = useState<{
     email: string | null;
     password: string | null;
@@ -49,6 +51,7 @@ export const AuthProvider = ({ children }: any) => {
       const password = await SecureStore.getItemAsync(PASSWORD_USER);
       if (email && password) {
         setAuthState({ email, password, authenticated: true, isLoaded: true });
+        setUser({ email });
       } else {
         setAuthState({
           email: null,
