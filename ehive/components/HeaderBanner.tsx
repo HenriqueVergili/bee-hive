@@ -3,10 +3,15 @@ import React from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
-const HeaderBanner = ({ title }: { title: string }) => {
+const HeaderBanner = ({ title, removeBorderRadius = false }) => {
   const router = useRouter();
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        removeBorderRadius ? styles.noBorderRadius : null,
+      ]}
+    >
       <View style={styles.content}>
         <TouchableOpacity
           onPress={() => {
@@ -32,6 +37,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "center",
     marginTop: 10,
+  },
+  noBorderRadius: {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
   content: {
     flexDirection: "row",
