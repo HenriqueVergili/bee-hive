@@ -11,4 +11,71 @@ async function getHiveByUserEmail(email: string): Promise<any> {
   }
 }
 
-export { getHiveByUserEmail };
+async function getUserByEmail(email: string): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-user-by-email/${email}`
+    );
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
+async function updateUserDescription(description: string): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-description`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ description }),
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
+async function setUserHive(
+  name: string,
+  code: string,
+  beeSpeciesId: string,
+  userId: string
+): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-hive`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, code, beeSpeciesId, userId, details: "" }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
+export {
+  getHiveByUserEmail,
+  getUserByEmail,
+  updateUserDescription,
+  setUserHive,
+};
