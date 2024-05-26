@@ -1,4 +1,3 @@
-import { useAssets } from "expo-asset";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -9,12 +8,19 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "../context/UserContext";
 import { defaultStyles } from "@/constants/Styles";
 import * as ImagePicker from "expo-image-picker";
 import HeaderBanner from "@/components/HeaderBanner";
+import { updateUserDescription } from "@/services/apiService";
+import { useAssets } from "expo-asset";
 
 const EditProfile = () => {
   const { user, updateUser } = useUser();
@@ -25,9 +31,9 @@ const EditProfile = () => {
     avatar: "",
   });
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    console.log("User", user);
     if (user) {
       const { name, description, avatar } = user;
       setFormData({
@@ -45,13 +51,8 @@ const EditProfile = () => {
   const handleSave = async () => {
     setLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 5000));
       updateUser(formData);
-      // fazer requisição para o backend
-      console.log(
-        "[TODO] Enviando requisição para: Atualizando perfil",
-        formData
-      );
+      const teste = await updateUserDescription(formData.description);
       Alert.alert("Sucesso", "Perfil atualizado com sucesso");
     } catch (error) {
       Alert.alert("Erro", "Erro ao atualizar perfil");
@@ -73,59 +74,90 @@ const EditProfile = () => {
     }
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <HeaderBanner title="Editar Perfil" />
-      <View style={styles.mainContainer}>
-        <TouchableOpacity onPress={pickImage} style={styles.avatarContainer}>
-          {formData.avatar === "" && assets ? (
-            <Image
-              source={{
-                uri: assets[0].uri,
-              }}
-              style={styles.avatar}
-              resizeMethod="resize"
-              resizeMode="contain"
-            />
-          ) : (
-            <Image
-              source={{ uri: formData.avatar }}
-              style={styles.avatar}
-              resizeMethod="resize"
-              resizeMode="contain"
-            />
-          )}
+  const dismissKeyboard = () => {
+    Keyboard.dismiss();
+  };
 
-          <Text style={styles.changeAvatarText}>Alterar Avatar</Text>
-        </TouchableOpacity>
-        <TextInput
-          style={styles.input}
-          placeholder="Nome"
-          value={formData.name}
-          onChangeText={(text) => handleChange("name", text)}
-          placeholderTextColor={"#ccc"}
-        />
-        <TextInput
-          style={[styles.input, styles.descriptionInput]}
-          placeholder="Descrição"
-          value={formData.description}
-          onChangeText={(text) => handleChange("description", text)}
-          placeholderTextColor={"#ccc"}
-          multiline
-        />
-        <TouchableOpacity
-          style={[styles.button, defaultStyles.shadow]}
-          onPress={handleSave}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="white" size="large" />
-          ) : (
-            <Text style={styles.buttonText}>Atualizar</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+  const handleScroll = (event: {
+    nativeEvent: { contentOffset: { y: any } };
+  }) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    setIsScrolled(offsetY > 15);
+  };
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1 }}
+    >
+      <TouchableWithoutFeedback onPress={dismissKeyboard}>
+        <SafeAreaView style={styles.container}>
+          <HeaderBanner title="Editar Perfil" removeBorderRadius={isScrolled} />
+          <ScrollView
+            contentContainerStyle={styles.scrollViewContent}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+          >
+            <View
+              style={[
+                styles.mainContainer,
+                isScrolled && styles.noTopBorderRadius,
+              ]}
+            >
+              <TouchableOpacity
+                onPress={pickImage}
+                style={styles.avatarContainer}
+              >
+                {formData.avatar === "" && assets ? (
+                  <Image
+                    source={{
+                      uri: assets[0].uri,
+                    }}
+                    style={styles.avatar}
+                    resizeMethod="resize"
+                    resizeMode="contain"
+                  />
+                ) : (
+                  <Image
+                    source={{ uri: formData.avatar }}
+                    style={styles.avatar}
+                    resizeMethod="resize"
+                    resizeMode="contain"
+                  />
+                )}
+                <Text style={styles.changeAvatarText}>Alterar Avatar</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                placeholder="Nome"
+                value={formData.name}
+                onChangeText={(text) => handleChange("name", text)}
+                placeholderTextColor={"#ccc"}
+              />
+              <TextInput
+                style={[styles.input, styles.descriptionInput]}
+                placeholder="Descrição"
+                value={formData.description}
+                onChangeText={(text) => handleChange("description", text)}
+                placeholderTextColor={"#ccc"}
+                multiline
+              />
+              <TouchableOpacity
+                style={[styles.button, defaultStyles.shadow]}
+                onPress={handleSave}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="white" size="large" />
+                ) : (
+                  <Text style={styles.buttonText}>Atualizar</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -133,6 +165,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFB300",
+    marginBottom: -35,
+  },
+  scrollViewContent: {
+    flexGrow: 1,
+    justifyContent: "flex-start",
   },
   mainContainer: {
     marginTop: 15,
@@ -141,6 +178,10 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     borderRadius: 20,
     padding: 20,
+  },
+  noTopBorderRadius: {
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
   },
   avatarContainer: {
     alignItems: "center",
@@ -183,27 +224,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 20,
     fontFamily: "Poppins_900Black",
-  },
-  skeletonContainer: {
-    alignItems: "center",
-    padding: 20,
-  },
-  skeletonAvatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    marginBottom: 20,
-  },
-  skeletonInput: {
-    width: "100%",
-    height: 47,
-    borderRadius: 10,
-    marginBottom: 20,
-  },
-  skeletonButton: {
-    width: "100%",
-    height: 47,
-    borderRadius: 10,
   },
 });
 

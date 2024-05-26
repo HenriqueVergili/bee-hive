@@ -1,55 +1,48 @@
 import {
   View,
   Text,
-  Button,
-  StyleSheet,
   Image,
   TouchableOpacity,
   Alert,
+  StyleSheet,
+  ActivityIndicator,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { defaultStyles } from "@/constants/Styles";
 import { useUser } from "@/app/context/UserContext";
 import { getHiveByUserEmail } from "@/services/apiService";
+import { Skeleton } from "moti/skeleton";
 
 const Page = () => {
-  const data = {
-    user: {
-      name: "Joel Ribeiro",
-      description: "Sou um Apicultor amador com colmeias no jardim.",
-      avatar: "https://i.pravatar.cc/100",
-    },
-  };
   const { onLogout } = useAuth();
   const { user } = useUser();
-  const [hives, setHives] = useState(3);
-  const [bees, setBees] = useState(2);
+  const [hives, setHives] = useState(0);
+  const [bees, setBees] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const countUniqueBeeSpeciesTotal = (apiaries: any[]) => {
-    const uniqueSpeciesSet: Set<string> = new Set();
-
+  const countUniqueBeeSpeciesTotal = (apiaries: any) => {
+    const uniqueSpeciesSet = new Set();
     for (const apiary of apiaries) {
       uniqueSpeciesSet.add(apiary.beeSpeciesId);
     }
-
     return uniqueSpeciesSet.size;
   };
 
   const getHivesAndBeesCount = async () => {
     if (!user) return;
-    await getHiveByUserEmail(user.email)
-      .then((data) => {
-        setHives(data.length);
-        setBees(countUniqueBeeSpeciesTotal(data));
-      })
-      .catch((error) => {
-        console.error("Erro ao obter dados do apiário:", error);
-        // Trate o erro aqui
-      });
+    try {
+      const data = await getHiveByUserEmail(user.email);
+      setHives(data.length);
+      setBees(countUniqueBeeSpeciesTotal(data));
+    } catch (error) {
+      console.error("Erro ao obter dados do apiário:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -58,7 +51,7 @@ const Page = () => {
     router.replace("/login");
   };
 
-  const logout = async () => {
+  const logout = () => {
     Alert.alert("Logout", "Deseja realmente sair?", [
       { text: "Não" },
       { text: "Sim", onPress: handleLogout },
@@ -74,30 +67,59 @@ const Page = () => {
       <MainHeader title="Perfil do Usuário" />
       <View style={styles.mainContainer}>
         <View style={styles.userInfoContainer}>
-          <View
-            style={{
-              width: "50%",
-            }}
-          >
-            <Text style={{ fontSize: 20 }}>{user?.name}</Text>
-            <Text style={styles.textDescription}>{user?.description}</Text>
+          <View style={{ width: "50%" }}>
+            {loading ? (
+              <Skeleton height={30} width={"80%"} colorMode="light" />
+            ) : (
+              <Text style={{ fontSize: 20 }}>{user?.name}</Text>
+            )}
+            {loading ? (
+              <View style={{ marginTop: 10 }}>
+                <Skeleton height={20} width={"90%"} colorMode="light" />
+              </View>
+            ) : (
+              <Text style={styles.textDescription}>{user?.description}</Text>
+            )}
           </View>
           <View style={styles.imageContainer}>
-            <Image
-              source={{ uri: user?.avatar }}
-              style={styles.avatarImage}
-              resizeMethod="resize"
-              resizeMode="contain"
-            />
+            {loading ? (
+              <Skeleton
+                height={100}
+                width={100}
+                colorMode="light"
+                radius="round"
+              />
+            ) : user?.avatar === "" || user?.avatar === undefined ? (
+              <Image
+                source={require("@/assets/images/default-avatar.jpg")}
+                style={styles.avatarImage}
+                resizeMethod="resize"
+                resizeMode="contain"
+              />
+            ) : (
+              <Image
+                source={{ uri: user?.avatar }}
+                style={styles.avatarImage}
+                resizeMethod="resize"
+                resizeMode="contain"
+              />
+            )}
           </View>
         </View>
-
-        {hives !== 0 ? (
+        {loading ? (
+          <>
+            <View style={[styles.firstBanner, { borderWidth: 0 }]}>
+              <Skeleton colorMode="light" width={"100%"} height={47} />
+            </View>
+            <View style={[styles.secondBanner, { borderWidth: 0 }]}>
+              <Skeleton colorMode="light" width={"100%"} height={47} />
+            </View>
+          </>
+        ) : hives === 0 ? (
           <>
             <View style={[styles.firstBanner]}>
               <Text style={styles.bannerText}>Não há apiários registrados</Text>
             </View>
-
             <View style={[styles.secondBanner]}>
               <Text style={styles.bannerText}>Não há espécies de abelhas</Text>
             </View>
@@ -109,7 +131,6 @@ const Page = () => {
                 {hives} Apiários registrados
               </Text>
             </View>
-
             <View style={[styles.secondBanner]}>
               {bees > 1 ? (
                 <Text style={styles.bannerText}>
@@ -121,7 +142,6 @@ const Page = () => {
             </View>
           </>
         )}
-
         <View style={styles.buttonsContainer}>
           <TouchableOpacity
             style={[styles.button, defaultStyles.shadow]}
@@ -129,7 +149,6 @@ const Page = () => {
           >
             <Text style={styles.buttonText}>Editar</Text>
           </TouchableOpacity>
-
           <TouchableOpacity
             style={[
               styles.button,
@@ -207,4 +226,5 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_900Black",
   },
 });
+
 export default Page;
