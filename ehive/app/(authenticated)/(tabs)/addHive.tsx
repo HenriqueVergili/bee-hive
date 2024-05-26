@@ -20,9 +20,13 @@ import * as ImagePicker from "expo-image-picker";
 import { defaultStyles } from "@/constants/Styles";
 import ImagePickerModal from "@/components/ImagePickerModal";
 import { Skeleton } from "moti/skeleton";
+import { setUserHive } from "@/services/apiService";
+import { useUser } from "@/app/context/UserContext";
+import { Ionicons } from "@expo/vector-icons";
 
 const Page = () => {
   const [loading, setLoading] = useState(false);
+  const { user } = useUser();
   const [initialLoading, setInitialLoading] = useState(true);
   const [id, setId] = useState("");
   const [name, setName] = useState("");
@@ -54,12 +58,21 @@ const Page = () => {
   };
 
   const openCamera = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (permissionResult.granted === false) {
+      alert("Permissão para acessar a câmera é necessária!");
+      return;
+    }
+
     let result: any = await ImagePicker.launchCameraAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
     });
+
+    console.log(result);
 
     if (!result.cancelled) {
       setImage(result.assets[0].uri);
@@ -90,12 +103,53 @@ const Page = () => {
       return;
     }
     try {
-      console.log("Adicionando apiário"); //TODO
+      console.log("Adicionando apiário");
       console.log("ID:", id);
       console.log("Nome:", name);
       console.log("Tipo de abelha:", value);
       console.log("Imagem:", image);
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await setUserHive(name, id, value, user?.id)
+        .then(async (data) => {
+          if (image) {
+            console.log("Enviando imagem");
+            const formData = new FormData();
+            formData.append("image", {
+              uri: image,
+              name: "image.jpg",
+              type: "image/jpg",
+            });
+
+            try {
+              const response = await fetch(
+                `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-hive/${data.id}`,
+                {
+                  method: "POST",
+                  body: formData,
+                  headers: {},
+                }
+              );
+
+              if (!response.ok) {
+                throw new Error("Erro ao enviar imagem");
+              }
+
+              console.log("Imagem enviada com sucesso");
+            } catch (error) {
+              console.error("Erro ao enviar imagem:", error);
+              Alert.alert("Erro", `Erro ao enviar imagem: ${error}`);
+            }
+          }
+
+          console.log("data", data);
+
+          Alert.alert("Sucesso", "Apiário adicionado com sucesso");
+        })
+        .catch((error) => {
+          Alert.alert("Erro", `Erro ao adicionar apiário: ${error}`);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     } catch (error) {
       Alert.alert("Erro", `Erro ao adicionar apiário: ${error}`);
     } finally {
@@ -238,6 +292,7 @@ const Page = () => {
                     placeholderTextColor={"#606060"}
                     onChangeText={(text) => setId(text)}
                     value={id}
+                    maxLength={6}
                     style={{
                       backgroundColor: "#F3F3F3",
                       color: "#000",
@@ -345,7 +400,7 @@ const Page = () => {
                       source={{ uri: image }}
                       style={styles.image}
                       resizeMethod="resize"
-                      resizeMode="contain"
+                      resizeMode="cover"
                     />
                   ) : (
                     <View>
@@ -362,6 +417,25 @@ const Page = () => {
                     </View>
                   )}
                 </TouchableOpacity>
+
+                {image && (
+                  <TouchableOpacity
+                    style={[styles.removeButton, defaultStyles.shadow]}
+                    onPress={() => setImage(null)}
+                  >
+                    <View
+                      style={{ flexDirection: "row", alignItems: "center" }}
+                    >
+                      <Ionicons
+                        name="image"
+                        size={24}
+                        color="white"
+                        style={{ marginRight: 5 }}
+                      />
+                      <Text style={styles.removeButtonText}>Remover</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
               </View>
 
               {/* Botão de concluir */}
@@ -481,7 +555,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 20,
   },
   image: {
     width: "100%",
@@ -505,7 +578,7 @@ const styles = StyleSheet.create({
     color: "white",
     textAlign: "center",
     fontSize: 20,
-    marginTop: 5,
+    marginTop: 2,
     fontFamily: "Poppins_900Black",
   },
   loadingContainer: {
@@ -513,6 +586,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#FFB300",
+  },
+  removeButton: {
+    backgroundColor: "red",
+    borderRadius: 10,
+    width: "40%",
+    height: 40,
+    marginTop: 10,
+    alignSelf: "center",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  removeButtonText: {
+    color: "white",
+    textAlign: "center",
+    fontSize: 16,
+    fontFamily: "Poppins_900Black",
   },
 });
 export default Page;
