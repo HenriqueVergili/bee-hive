@@ -1,15 +1,13 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import React, { useState } from "react";
+import { SafeAreaView, ScrollView, StyleSheet } from "react-native";
 import MainHeader from "@/components/MainHeader";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ScrollView } from "react-native-gesture-handler";
-import Circle from "@/components/CircleBorder";
 import { router } from "expo-router";
 import Push from "@/components/Push";
-import { LinearGradient } from "expo-linear-gradient";
 import { defaultStyles } from "@/constants/Styles";
 import ModalHiveInfo from "@/components/ModalHiveInfo";
 import { Hive } from "@/types/Hive";
+import { useUser } from "@/app/context/UserContext";
+import HiveInfoBanner from "@/components/HiveInfoBanner";
 
 const hivess: Hive[] = [
   {
@@ -35,7 +33,7 @@ const hivess: Hive[] = [
   // Adicione mais colmeias conforme necessário
 ];
 
-const Page = () => {
+const Page: React.FC = () => {
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
   const [hives, setHives] = useState<Hive[]>(hivess);
@@ -61,74 +59,30 @@ const Page = () => {
     );
   };
 
+  const { user } = useUser();
+  const title = `Bem vindo, ${user?.name || "usuário"}!`;
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="always">
-        <MainHeader title="Bem vindo, usuário" />
+        <MainHeader title={title} />
 
         {hives.map((hive) => (
-          <View
+          <HiveInfoBanner
             key={hive.id}
-            style={[styles.mainContainer, defaultStyles.shadow]}
-          >
-            <View style={styles.textContainer}>
-              <Text style={styles.text}>{hive.name}</Text>
-            </View>
-            <LinearGradient
-              colors={["#FFB300", "#FFC948"]}
-              style={styles.insideContainer}
-            >
-              <TouchableOpacity
-                onPress={() => router.push("../tempMonitoring")}
-              >
-                <View>
-                  <Circle
-                    type="temperatura"
-                    value={hive.temperature}
-                    unit="ºC"
-                  />
-                </View>
-                <Text style={styles.infoText}>Temperatura</Text>
-              </TouchableOpacity>
-            </LinearGradient>
-
-            <LinearGradient
-              colors={["#FFB300", "#FFC948"]}
-              style={styles.insideContainer}
-            >
-              <View>
-                <Circle type="umidade" value={hive.humidity} unit="%" />
-              </View>
-              <Text style={styles.infoText}>Umidade</Text>
-            </LinearGradient>
-            <LinearGradient
-              colors={["#FFB300", "#FFC948"]}
-              style={styles.insideContainer}
-            >
-              <View>
-                <Circle type="som" value={hive.sound} unit="dB" />
-              </View>
-              <Text style={styles.infoText}>Som</Text>
-            </LinearGradient>
-            <LinearGradient
-              colors={["#FFB300", "#FFC948"]}
-              style={styles.insideContainer}
-            >
-              <View>
-                <Circle type="peso" value={hive.weight} unit="kg" />
-              </View>
-              <Text style={styles.infoText}>Produção</Text>
-            </LinearGradient>
-
-            <View style={styles.textContainer}>
-              <TouchableOpacity
-                style={[styles.infoButton, defaultStyles.shadow]}
-                onPress={() => toggleInfoModal(hive)}
-              >
-                <Text style={styles.infoButtonText}>Detalhes</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+            hive={hive}
+            onDetailsPress={() => toggleInfoModal(hive)}
+            onNavigateToTemp={() => router.push(`../tempMonitoring/${hive.id}`)}
+            onNavigateToHumidity={() =>
+              router.push(`../humidityMonitoring/${hive.id}`)
+            }
+            onNavigateToSound={() =>
+              router.push(`../soundMonitoring/${hive.id}`)
+            }
+            onNavigateToWeight={() =>
+              router.push(`../weightMonitoring/${hive.id}`)
+            }
+          />
         ))}
       </ScrollView>
       <Push />
@@ -148,57 +102,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFB300",
     marginBottom: -35,
-  },
-  mainContainer: {
-    marginTop: 20,
-    backgroundColor: "#FFF",
-    width: "85%",
-    alignSelf: "center",
-    borderRadius: 10,
-    padding: 15,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-  insideContainer: {
-    marginTop: 20,
-    marginHorizontal: 10,
-    backgroundColor: "#FFB300",
-    width: "43%",
-    alignSelf: "center",
-    borderRadius: 10,
-    padding: 10,
-  },
-  textContainer: {
-    width: "100%",
-    alignItems: "flex-start",
-  },
-  text: {
-    fontFamily: "Poppins_400Regular",
-    fontSize: 24,
-    textAlign: "center",
-  },
-  infoText: {
-    fontSize: 15,
-    textAlign: "center",
-    marginTop: 4,
-    fontFamily: "Poppins_400Regular",
-  },
-  infoButton: {
-    backgroundColor: "#FFB300",
-    borderRadius: 10,
-    width: "80%",
-    height: 40,
-    marginTop: 10,
-    alignSelf: "center",
-    justifyContent: "center",
-  },
-  infoButtonText: {
-    color: "white",
-    textAlign: "center",
-    fontSize: 20,
-    marginTop: 5,
-    fontFamily: "Poppins_900Black",
   },
 });
 

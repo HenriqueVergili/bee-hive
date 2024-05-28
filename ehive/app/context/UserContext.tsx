@@ -8,6 +8,8 @@ interface User {
 }
 
 interface UserContextType {
+  name: string;
+  description: string;
   user: User | null;
   setUser: (user: User | null) => void;
   updateUser: (updatedUser: Partial<User>) => void;
@@ -17,6 +19,8 @@ const defaultUserContext: UserContextType = {
   user: null,
   setUser: () => {},
   updateUser: () => {},
+  name: "",
+  description: "",
 };
 
 const UserContext = createContext<UserContextType>(defaultUserContext);
