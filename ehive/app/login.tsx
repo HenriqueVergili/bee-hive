@@ -55,8 +55,6 @@ const Page = () => {
       setLoading(false);
       if (response.error === true) {
         Alert.alert("Erro ao logar", response.msg);
-      } else {
-        setUser({ email: email });
       }
     }
   };
