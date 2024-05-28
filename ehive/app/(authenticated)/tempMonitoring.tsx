@@ -1,136 +1,248 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  SafeAreaView,
+  ActivityIndicator,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView } from "react-native-gesture-handler";
-import Circle from "@/components/CircleBorder";
+import { router, useLocalSearchParams } from "expo-router";
+import { getHiveDetailsByID } from "@/services/apiService";
+import { useRoute } from "@react-navigation/native";
+import HeaderBanner from "@/components/HeaderBanner";
+import { Skeleton } from "moti/skeleton";
 import { defaultStyles } from "@/constants/Styles";
-import { Link, router } from "expo-router";
 
+interface HiveData {
+  temperature: string;
+  date: string;
+  generalInfo: string;
+  alerts: string;
+  advice: string;
+}
 
-const Page = () => {
+const TempMonitoring: React.FC = () => {
+  const route = useRoute();
+  const { hive, apiaryName } = route.params as {
+    hive: string;
+    apiaryName: string;
+  };
+  const [content, setContent] = useState<string>("Content 1");
+  const [title, setTitle] = useState<string>("Geral");
+  const [hiveData, setHiveData] = useState<HiveData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const [content, setContent] = useState('Content 1');
-  const [title, setTitle] = useState('Title 1');
-  
-  const geral = 'A temperatura certa é essencial para a sua colmeia. Veja como cada apiário está performando e faça ajustes para maximizar o bem-estar das abelhas e a produção de mel'
-  const title1 = 'Geral'
-  const alertas = 'Certifique-se de monitorar as condições do seu apiário! Na última semana, registramos mais de 5 alertas indicando temperaturas acima de 35ºC. Essas condições podem impactar a saúde das abelhas e a qualidade do mel.'
-  const title2 = 'Alertas'
-  const conselhos = 'Temperaturas elevadas acima de 35ºC foram detectadas. Para proteger seu enxame, recomendamos:'
-  const title3 = 'Conselhos'
-  
+  useEffect(() => {
+    console.log("hiveaaaId:", hive, apiaryName);
+    const fetchHiveData = async () => {
+      try {
+        const data = await getHiveDetailsByID(hive as string, 5);
+        setHiveData(data);
+        console.log("hiveData:", data);
+      } catch (error) {
+        console.error("Failed to fetch hive data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHiveData();
+  }, [hive]);
+
+  useEffect(() => {
+    if (hiveData) {
+      setContent(hiveData.generalInfo);
+    }
+  }, [hiveData]);
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safeContainer}>
+        <HeaderBanner
+          title="Temperatura"
+          apiaryName={apiaryName}
+          graphicPage={true}
+        />
+        <ScrollView style={styles.container}>
+          <View>
+            <Image
+              source={require("../../assets/images/hiveTemp.png")}
+              style={styles.logo}
+              resizeMethod="resize"
+              resizeMode="contain"
+            />
+          </View>
+
+          <View style={styles.rowContainer}>
+            <TouchableOpacity
+              onPress={() => {
+                setTitle("Geral");
+              }}
+              style={[styles.text, title === "Geral" && styles.active]}
+            >
+              <Text style={styles.tabText}>Geral</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setTitle("Alertas");
+              }}
+              style={[styles.text, title === "Alertas" && styles.active]}
+            >
+              <Text style={styles.tabText}>Alertas</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setTitle("Conselhos");
+              }}
+              style={[styles.text, title === "Conselhos" && styles.active]}
+            >
+              <Text style={styles.tabText}>Conselhos</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.mainContainer}>
+            <View style={styles.textContainer}>
+              <Skeleton height={30} width={"30%"} colorMode="light" />
+              <View style={{ marginTop: 5 }}>
+                <Skeleton height={20} width={"50%"} colorMode="light" />
+              </View>
+            </View>
+            <Skeleton height={250} width={"100%"} colorMode="light" />
+          </View>
+
+          <View style={styles.mainContainer}>
+            <View style={styles.textContainer}>
+              <Text style={styles.infoTitle}>{title}</Text>
+              <View style={{ marginBottom: 15 }}>
+                <Skeleton height={120} width={"100%"} colorMode="light" />
+              </View>
+            </View>
+          </View>
+
+          <View style={{ height: 30 }} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (!hiveData) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <Text>Erro ao carregar os dados da colmeia.</Text>
+      </SafeAreaView>
+    );
+  }
+
   const onPressContent1 = () => {
-    setContent(geral);
-    setTitle(title1);
+    setContent(hiveData.generalInfo);
+    setTitle("Geral");
   };
   const onPressContent2 = () => {
-    setContent(alertas);
-    setTitle(title2);
+    setContent(hiveData.alerts);
+    setTitle("Alertas");
   };
   const onPressContent3 = () => {
-    setContent(conselhos);
-    setTitle(title3);
+    setContent(hiveData.advice);
+    setTitle("Conselhos");
   };
 
   return (
-    <ScrollView style={styles.container}>
-    <View style={styles.headContainer}>
-      <View style={styles.content}>
-        <TouchableOpacity style={styles.icon}>
-        <Ionicons
-          name="arrow-undo-outline"
-          style={[styles.icon]}
-          size={35}
-          onPress={() => router.push("../home") }
-        />
-        </TouchableOpacity>
-        <Text style={styles.title}>Temperatura</Text>
-        <View style={{ width: 45 }} />
-      </View>
-    </View>
-    <View>
-    <View>
-      <Image
-          source={
-            require("../../assets/images/hiveTemp.png")
-          }
-          style={[styles.logo]}
-          resizeMode="contain"
-        />
-    </View>
-    </View>
-    <View style={styles.rowContainer}>
-      <TouchableOpacity
-      onPress={onPressContent1}
-      style={[styles.text, content== geral && styles.active]}>
-      <Text 
-          style={{
-            paddingHorizontal:15,
-            alignSelf: "flex-start",
-            fontFamily: "Poppins_600SemiBold",
-            fontSize: 22
-          }}
-        >
-          Geral
-        </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-        onPress={onPressContent2}
-        style={[styles.text, content== alertas && styles.active]}>
-        <Text 
-          style={{
-            paddingHorizontal:15,
-            fontFamily: "Poppins_600SemiBold",
-            fontSize: 22
-          }}
-        >
-          Alertas
-        </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-        onPress={onPressContent3}
-        style={[styles.text, content== conselhos && styles.active]}>
-        <Text 
-          style={{
-            paddingHorizontal:15,
-            fontFamily: "Poppins_600SemiBold",
-            fontSize: 22
-          }}
-        >
-          Conselhos
-        </Text>
-        </TouchableOpacity>
-      </View> 
-    <View style={styles.mainContainer}>
-          <View style={styles.textContainer}>
-            <Text style={styles.text}>28ºC</Text>
-            <Text style={{fontSize: 25, color: 'gray', alignSelf: 'flex-start', opacity: 0.4}}>16.04.2024</Text>
-          </View>
-          <Text style={{fontSize: 80, alignItems: 'center'}}> GRAFICO</Text>
-      </View>
-    <View style={styles.mainContainer}>
-        <View style={styles.textContainer}>
-        <Text style={styles.text}>{title}</Text>
-        <Text onPress={onPressContent3} style={{fontSize: 20, color: 'gray', alignSelf: 'flex-start', opacity: 0.6}}>
-        {content}
-        </Text>
+    <SafeAreaView style={styles.safeContainer}>
+      <HeaderBanner
+        title="Temperatura"
+        graphicPage={true}
+        apiaryName={apiaryName}
+      />
+      <ScrollView style={styles.container}>
+        <View>
+          <Image
+            source={require("../../assets/images/hiveTemp.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
         </View>
-    </View>
-    </ScrollView>
+        <View style={styles.rowContainer}>
+          <TouchableOpacity
+            onPress={onPressContent1}
+            style={[
+              styles.text,
+              defaultStyles.shadow,
+              title === "Geral" && styles.active,
+            ]}
+          >
+            <Text style={styles.tabText}>Geral</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onPressContent2}
+            style={[
+              styles.text,
+              defaultStyles.shadow,
+              title === "Alertas" && styles.active,
+            ]}
+          >
+            <Text style={styles.tabText}>Alertas</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onPressContent3}
+            style={[
+              styles.text,
+              defaultStyles.shadow,
+              title === "Conselhos" && styles.active,
+            ]}
+          >
+            <Text style={styles.tabText}>Conselhos</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={[styles.mainContainer, defaultStyles.shadow]}>
+          <View style={styles.textContainer}>
+            <Text style={styles.text}>{hiveData.temperature}</Text>
+            <Text style={styles.dateText}>{hiveData.date}</Text>
+          </View>
+          <Text style={styles.graphicPlaceholder}>GRAFICO</Text>
+        </View>
+        <View style={[styles.mainContainer, defaultStyles.shadow]}>
+          <View style={styles.textContainer}>
+            <Text style={styles.infoTitle}>{title}</Text>
+            <Text style={styles.contentText}>
+              A temperatura certa é essencial para a sua colmeia. Veja como cada
+              apiário está performando e faça ajustes para maximizar o bem-estar
+              das abelhas e a produção de mel.
+            </Text>
+          </View>
+        </View>
+
+        <View style={{ height: 30 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeContainer: {
+    flex: 1,
+    backgroundColor: "#FFB300",
+    marginBottom: -35,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#FFB300",
+  },
   active: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 30,
-    width: "auto",
-    alignSelf: 'auto',
-    textDecorationLine: 'underline'
+    textDecorationLine: "underline",
   },
   logo: {
     flex: 1,
-    alignSelf: 'center'
+    alignSelf: "center",
   },
   container: {
     flex: 1,
@@ -139,53 +251,50 @@ const styles = StyleSheet.create({
   mainContainer: {
     marginTop: 20,
     backgroundColor: "#FFF",
-    width: "85%",
+    width: "90%",
     alignSelf: "center",
     borderRadius: 20,
     padding: 15,
-    flexWrap: 'wrap',
-    justifyContent: "space-between"
+    justifyContent: "space-between",
   },
   rowContainer: {
-    alignSelf: "center",
-    borderRadius: 20,
-    padding: 10,
     flexDirection: "row",
-    justifyContent: "space-evenly",
+    borderRadius: 20,
+    paddingStart: "5%",
+    paddingEnd: "5%",
   },
-
   textContainer: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
     marginBottom: 15,
   },
   text: {
+    fontFamily: "Poppins_500Medium",
     fontSize: 35,
-    alignSelf: 'flex-start',
-    fontWeight: 'bold',
+    padding: 5,
+    alignSelf: "flex-start",
+    fontWeight: "bold",
   },
-  buttonsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 20,
+  dateText: {
+    fontSize: 25,
+    color: "gray",
+    alignSelf: "flex-start",
+    opacity: 0.4,
   },
-  button: {
-    backgroundColor: "#FFB300",
-    borderRadius: 10,
-    width: "50%",
-    height: 40,
-    marginTop: 20,
-    marginLeft: 83,
+  graphicPlaceholder: {
+    fontSize: 80,
     alignSelf: "center",
-    alignContent: "center",
-    justifyContent: "center",
   },
-  buttonText: {
-    color: "white",
-    textAlign: "center",
-    fontSize: 16,
-    marginTop: 5,
-    fontFamily: "Poppins_900Black",
+  contentText: {
+    fontSize: 20,
+    fontFamily: "Poppins_400Regular",
+    color: "gray",
+    alignSelf: "flex-start",
+    opacity: 0.6,
+  },
+  tabText: {
+    paddingHorizontal: 15,
+    fontFamily: "Poppins_500Medium",
+    fontSize: 18,
   },
   headContainer: {
     backgroundColor: "#FFF",
@@ -216,15 +325,11 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: 3,
   },
-  top: {
-    marginTop: 20,
-    marginHorizontal: 10,
-    backgroundColor: "#FFB300",
-    width: "43%",
-    alignSelf: "center",
-    borderRadius: 15,
-    padding: 20,
+  infoTitle: {
+    fontSize: 26,
+    color: "black",
+    fontFamily: "Poppins_900Black",
   },
 });
 
-export default Page;
+export default TempMonitoring;

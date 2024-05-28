@@ -73,9 +73,26 @@ async function setUserHive(
   }
 }
 
+async function getHiveDetailsByID(
+  hiveId: string,
+  quantity: number
+): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-environment-by-hive/${hiveId}?take=${quantity}`
+    );
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
 export {
   getHiveByUserEmail,
   getUserByEmail,
   updateUserDescription,
   setUserHive,
+  getHiveDetailsByID,
 };

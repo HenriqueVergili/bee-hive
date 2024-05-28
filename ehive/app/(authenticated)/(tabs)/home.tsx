@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet } from "react-native";
 import MainHeader from "@/components/MainHeader";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import Push from "@/components/Push";
-import { defaultStyles } from "@/constants/Styles";
 import ModalHiveInfo from "@/components/ModalHiveInfo";
 import { Hive } from "@/types/Hive";
 import { useUser } from "@/app/context/UserContext";
@@ -34,6 +33,7 @@ const hivess: Hive[] = [
 ];
 
 const Page: React.FC = () => {
+  const navigation = useNavigation() as any;
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
   const [hives, setHives] = useState<Hive[]>(hivess);
@@ -72,7 +72,12 @@ const Page: React.FC = () => {
             key={hive.id}
             hive={hive}
             onDetailsPress={() => toggleInfoModal(hive)}
-            onNavigateToTemp={() => router.push(`../tempMonitoring/${hive.id}`)}
+            onNavigateToTemp={() => {
+              navigation.navigate("(authenticated)/tempMonitoring", {
+                hive: hive.id,
+                apiaryName: hive.name,
+              });
+            }}
             onNavigateToHumidity={() =>
               router.push(`../humidityMonitoring/${hive.id}`)
             }

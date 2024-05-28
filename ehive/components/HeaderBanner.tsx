@@ -3,7 +3,12 @@ import React from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
-const HeaderBanner = ({ title, removeBorderRadius = false }) => {
+const HeaderBanner = ({
+  title,
+  apiaryName = "",
+  removeBorderRadius = false,
+  graphicPage = false,
+}) => {
   const router = useRouter();
   return (
     <View
@@ -20,7 +25,14 @@ const HeaderBanner = ({ title, removeBorderRadius = false }) => {
         >
           <FontAwesome name="arrow-left" size={24} color="black" />
         </TouchableOpacity>
-        <Text style={styles.title}>{title}</Text>
+        {graphicPage ? (
+          <View style={{ flexDirection: "column" }}>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.subTitle}>{apiaryName}</Text>
+          </View>
+        ) : (
+          <Text style={styles.title}>{title}</Text>
+        )}
         <View style={{ width: 20 }}></View>
       </View>
     </View>
@@ -55,6 +67,12 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_700Bold",
     textAlign: "center",
     fontSize: 20,
+  },
+  subTitle: {
+    color: "black",
+    fontFamily: "Poppins_400Regular",
+    textAlign: "center",
+    fontSize: 16,
   },
 });
 
