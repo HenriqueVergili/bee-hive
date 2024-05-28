@@ -1,4 +1,4 @@
-async function getHiveByUserEmail(email: string): Promise<any> {
+async function getHivesByUserEmail(email: string): Promise<any> {
   try {
     const response = await fetch(
       `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-hive-by-user-email/${email}`
@@ -90,7 +90,7 @@ async function getHiveDetailsByID(
 }
 
 export {
-  getHiveByUserEmail,
+  getHivesByUserEmail,
   getUserByEmail,
   updateUserDescription,
   setUserHive,

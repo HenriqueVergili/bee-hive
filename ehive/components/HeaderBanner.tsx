@@ -4,7 +4,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
 const HeaderBanner = ({
-  title,
+  title = "",
   apiaryName = "",
   removeBorderRadius = false,
   graphicPage = false,
