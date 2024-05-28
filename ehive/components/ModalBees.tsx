@@ -1,0 +1,131 @@
+// ModalBees.tsx
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Share } from "react-native";
+import Modal from "react-native-modal";
+
+interface Bee {
+  id: string;
+  name: string;
+  code: string;
+  imageUrl: string;
+  details: string;
+  temperature: string;
+  humidity: string;
+  sound: string;
+  weight: string;
+  beeSpecies: string;
+  baselineHumidity: string;
+  baselineTemperature: string;
+  baselineSound: string;
+}
+
+interface ModalProps {
+  isVisible: boolean;
+  bees: Bee[];
+  onClose: () => void;
+}
+
+const ModalBees: React.FC<ModalProps> = ({ isVisible, onClose, bees }) => {
+  console.log("beesasdad:", bees);
+  if (!bees || bees.length === 0) {
+    return (
+      <Modal
+        isVisible={isVisible}
+        onBackdropPress={onClose}
+        animationIn={"zoomIn"}
+        animationOut={"zoomOut"}
+      >
+        <View style={styles.modalContainer}>
+          <Text style={styles.title}>Nenhuma abelha registrada</Text>
+          <TouchableOpacity style={styles.button} onPress={onClose}>
+            <Text style={styles.buttonText}>Fechar</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+    );
+  }
+
+  const shareInfo = () => {
+    Share.share({
+      message: `Eu possuo ${bees.length} abelhas de diferentes espécies. 🐝`,
+    });
+  };
+
+  // Contando as espécies de abelhas
+  const speciesCount = bees.reduce((acc: { [key: string]: number }, bee) => {
+    acc[bee.beeSpecies] = (acc[bee.beeSpecies] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Calculando a espécie que mais produz mel
+  const speciesWeight = bees.reduce((acc: { [key: string]: number }, bee) => {
+    acc[bee.beeSpecies] = (acc[bee.beeSpecies] || 0) + parseFloat(bee.weight);
+    return acc;
+  }, {});
+
+  const maxWeightSpecies = Object.keys(speciesWeight).reduce((a, b) =>
+    speciesWeight[a] > speciesWeight[b] ? a : b
+  );
+
+  return (
+    <Modal
+      isVisible={isVisible}
+      onBackdropPress={onClose}
+      animationIn={"zoomIn"}
+      animationOut={"zoomOut"}
+    >
+      <View style={styles.modalContainer}>
+        <Text style={styles.title}>Olá produtor!</Text>
+        <Text style={{ fontFamily: "Poppins_400Regular", marginTop: 10 }}>
+          Informações sobre suas abelhas:
+        </Text>
+        {Object.keys(speciesCount).map((species) => (
+          <Text key={species} style={{ fontFamily: "Poppins_400Regular" }}>
+            Espécie:{" "}
+            <Text style={{ fontFamily: "Poppins_700Bold" }}>{species}</Text> -{" "}
+            <Text style={{ fontFamily: "Poppins_700Bold" }}>
+              {speciesCount[species]} abelhas
+            </Text>
+          </Text>
+        ))}
+        <Text style={{ fontFamily: "Poppins_400Regular", marginTop: 10 }}>
+          A espécie que mais tem mel produzido é a{" "}
+          <Text style={{ fontFamily: "Poppins_700Bold" }}>
+            {maxWeightSpecies} com {speciesWeight[maxWeightSpecies]}kg
+            armazenados no momento.
+          </Text>
+          .
+        </Text>
+        <TouchableOpacity style={styles.button} onPress={shareInfo}>
+          <Text style={styles.buttonText}>Compartilhar</Text>
+        </TouchableOpacity>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalContainer: {
+    backgroundColor: "#FFF",
+    padding: 20,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 18,
+    fontFamily: "Poppins_700Bold",
+    textAlign: "center",
+  },
+  button: {
+    backgroundColor: "#FFB300",
+    padding: 10,
+    borderRadius: 10,
+    marginTop: 20,
+  },
+  buttonText: {
+    fontFamily: "Poppins_600SemiBold",
+    color: "#FFF",
+  },
+});
+
+export default ModalBees;
