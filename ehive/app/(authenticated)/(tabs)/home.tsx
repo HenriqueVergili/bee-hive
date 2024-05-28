@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet } from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
 import MainHeader from "@/components/MainHeader";
 import { router, useNavigation } from "expo-router";
 import Push from "@/components/Push";
@@ -66,7 +66,6 @@ const Page: React.FC = () => {
     <SafeAreaView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="always">
         <MainHeader title={title} />
-
         {hives.map((hive) => (
           <HiveInfoBanner
             key={hive.id}
@@ -78,17 +77,28 @@ const Page: React.FC = () => {
                 apiaryName: hive.name,
               });
             }}
-            onNavigateToHumidity={() =>
-              router.push(`../humidityMonitoring/${hive.id}`)
-            }
-            onNavigateToSound={() =>
-              router.push(`../soundMonitoring/${hive.id}`)
-            }
-            onNavigateToWeight={() =>
-              router.push(`../weightMonitoring/${hive.id}`)
-            }
+            onNavigateToHumidity={() => {
+              navigation.push("(authenticated)/humidityMonitoring", {
+                hive: hive.id,
+                apiaryName: hive.name,
+              });
+            }}
+            onNavigateToSound={() => {
+              navigation.navigate("(authenticated)/soundMonitoring", {
+                hive: hive.id,
+                apiaryName: hive.name,
+              });
+            }}
+            onNavigateToWeight={() => {
+              navigation.navigate("(authenticated)/weightMonitoring", {
+                hive: hive.id,
+                apiaryName: hive.name,
+              });
+            }}
           />
         ))}
+
+        <View style={{ height: 55 }} />
       </ScrollView>
       <Push />
       {selectedHive && (

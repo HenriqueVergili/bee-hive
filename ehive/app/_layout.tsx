@@ -121,11 +121,19 @@ const InitialLayout = () => {
       <Stack.Screen name="signup" options={{ headerShown: false }} />
       <Stack.Screen name="signupsenha" options={{ headerShown: false }} />
       <Stack.Screen
-        name="(authenticated)/hiveMonitoring"
+        name="(authenticated)/tempMonitoring"
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="(authenticated)/tempMonitoring"
+        name="(authenticated)/humidityMonitoring"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(authenticated)/soundMonitoring"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(authenticated)/weightMonitoring"
         options={{ headerShown: false }}
       />
       <Stack.Screen

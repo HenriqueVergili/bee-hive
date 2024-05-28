@@ -21,8 +21,10 @@ import * as ImagePicker from "expo-image-picker";
 import HeaderBanner from "@/components/HeaderBanner";
 import { updateUserDescription } from "@/services/apiService";
 import { useAssets } from "expo-asset";
+import { useNavigation } from "expo-router";
 
 const EditProfile = () => {
+  const navigation = useNavigation();
   const { user, updateUser } = useUser();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -52,8 +54,10 @@ const EditProfile = () => {
     setLoading(true);
     try {
       updateUser(formData);
-      const teste = await updateUserDescription(formData.description);
-      Alert.alert("Sucesso", "Perfil atualizado com sucesso");
+      await updateUserDescription(formData.description);
+
+      navigation.goBack();
+      // Alert.alert("Sucesso", "Perfil atualizado com sucesso");
     } catch (error) {
       Alert.alert("Erro", "Erro ao atualizar perfil");
     } finally {
@@ -108,7 +112,7 @@ const EditProfile = () => {
                 onPress={pickImage}
                 style={styles.avatarContainer}
               >
-                {formData.avatar === "" && assets ? (
+                {formData.avatar === "" && assets && (
                   <Image
                     source={{
                       uri: assets[0].uri,
@@ -117,7 +121,9 @@ const EditProfile = () => {
                     resizeMethod="resize"
                     resizeMode="contain"
                   />
-                ) : (
+                )}
+
+                {formData.avatar !== "" && (
                   <Image
                     source={{ uri: formData.avatar }}
                     style={styles.avatar}

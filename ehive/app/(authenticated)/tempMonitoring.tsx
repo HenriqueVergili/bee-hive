@@ -8,9 +8,10 @@ import {
   ScrollView,
   SafeAreaView,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { getHiveDetailsByID } from "@/services/apiService";
 import { useRoute } from "@react-navigation/native";
 import HeaderBanner from "@/components/HeaderBanner";
@@ -26,12 +27,13 @@ interface HiveData {
 }
 
 const TempMonitoring: React.FC = () => {
+  const navigation = useNavigation();
   const route = useRoute();
   const { hive, apiaryName } = route.params as {
     hive: string;
     apiaryName: string;
   };
-  const [content, setContent] = useState<string>("Content 1");
+  const [content, setContent] = useState<string>("dsadsadsa");
   const [title, setTitle] = useState<string>("Geral");
   const [hiveData, setHiveData] = useState<HiveData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -40,8 +42,17 @@ const TempMonitoring: React.FC = () => {
     console.log("hiveaaaId:", hive, apiaryName);
     const fetchHiveData = async () => {
       try {
-        const data = await getHiveDetailsByID(hive as string, 5);
-        setHiveData(data);
+        const data = await getHiveDetailsByID(hive as string, 5)
+          .then((response) => {
+            if (response.issues[0].code === "invalid_string") {
+              return;
+            }
+            setHiveData(response);
+          })
+          .catch((error) => {
+            console.error("Failed to fetch hive data:", error);
+          });
+
         console.log("hiveData:", data);
       } catch (error) {
         console.error("Failed to fetch hive data:", error);
@@ -55,6 +66,7 @@ const TempMonitoring: React.FC = () => {
 
   useEffect(() => {
     if (hiveData) {
+      console.log("hiveData:", hiveData);
       setContent(hiveData.generalInfo);
     }
   }, [hiveData]);
@@ -68,14 +80,12 @@ const TempMonitoring: React.FC = () => {
           graphicPage={true}
         />
         <ScrollView style={styles.container}>
-          <View>
-            <Image
-              source={require("../../assets/images/hiveTemp.png")}
-              style={styles.logo}
-              resizeMethod="resize"
-              resizeMode="contain"
-            />
-          </View>
+          <Image
+            source={require("../../assets/images/hiveTemp.png")}
+            style={styles.logo}
+            resizeMethod="resize"
+            resizeMode="contain"
+          />
 
           <View style={styles.rowContainer}>
             <TouchableOpacity
@@ -132,11 +142,14 @@ const TempMonitoring: React.FC = () => {
   }
 
   if (!hiveData) {
-    return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <Text>Erro ao carregar os dados da colmeia.</Text>
-      </SafeAreaView>
-    );
+    Alert.alert("Erro", "Não foi possível carregar os dados da colmeia", [
+      {
+        text: "OK",
+      },
+    ]);
+
+    navigation.goBack();
+    return;
   }
 
   const onPressContent1 = () => {
@@ -160,13 +173,12 @@ const TempMonitoring: React.FC = () => {
         apiaryName={apiaryName}
       />
       <ScrollView style={styles.container}>
-        <View>
-          <Image
-            source={require("../../assets/images/hiveTemp.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </View>
+        <Image
+          source={require("../../assets/images/hiveTemp.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+
         <View style={styles.rowContainer}>
           <TouchableOpacity
             onPress={onPressContent1}
@@ -209,11 +221,7 @@ const TempMonitoring: React.FC = () => {
         <View style={[styles.mainContainer, defaultStyles.shadow]}>
           <View style={styles.textContainer}>
             <Text style={styles.infoTitle}>{title}</Text>
-            <Text style={styles.contentText}>
-              A temperatura certa é essencial para a sua colmeia. Veja como cada
-              apiário está performando e faça ajustes para maximizar o bem-estar
-              das abelhas e a produção de mel.
-            </Text>
+            <Text style={styles.contentText}>{content}</Text>
           </View>
         </View>
 
@@ -231,7 +239,6 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#FFB300",
   },

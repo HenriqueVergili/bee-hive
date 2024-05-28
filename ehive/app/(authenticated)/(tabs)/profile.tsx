@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
-  ActivityIndicator,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
@@ -14,14 +13,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { defaultStyles } from "@/constants/Styles";
 import { useUser } from "@/app/context/UserContext";
-import { getHiveByUserEmail } from "@/services/apiService";
+import { getHivesByUserEmail } from "@/services/apiService";
 import { Skeleton } from "moti/skeleton";
+import ModalApiaries from "@/components/ModalApiaries";
+import ModalBees from "@/components/ModalBees";
 
 const Page = () => {
   const { onLogout } = useAuth();
+  const [isModalApiaries, setModalApiaries] = useState(false);
+  const [isModalBees, setModalBees] = useState(false);
   const { user } = useUser();
-  const [hives, setHives] = useState(0);
+  const [hives, setHives] = useState(null);
   const [bees, setBees] = useState(0);
+  const [hivesQuantity, setHivesQuantity] = useState(0);
+  const [beesQuantity, setBeesQuantity] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const countUniqueBeeSpeciesTotal = (apiaries: any) => {
@@ -35,9 +40,11 @@ const Page = () => {
   const getHivesAndBeesCount = async () => {
     if (!user) return;
     try {
-      const data = await getHiveByUserEmail(user.email);
-      setHives(data.length);
-      setBees(countUniqueBeeSpeciesTotal(data));
+      const data = await getHivesByUserEmail(user.email);
+      setHives(data);
+      setBees(data);
+      setHivesQuantity(data.length);
+      setBeesQuantity(countUniqueBeeSpeciesTotal(data));
     } catch (error) {
       console.error("Erro ao obter dados do apiário:", error);
     } finally {
@@ -61,6 +68,14 @@ const Page = () => {
   useEffect(() => {
     getHivesAndBeesCount();
   }, [user]);
+
+  const toggleModalApiaries = () => {
+    setModalApiaries(!isModalApiaries);
+  };
+
+  const toggleModalBees = () => {
+    setModalBees(!isModalBees);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -115,7 +130,7 @@ const Page = () => {
               <Skeleton colorMode="light" width={"100%"} height={47} />
             </View>
           </>
-        ) : hives === 0 ? (
+        ) : hivesQuantity === 0 ? (
           <>
             <View style={[styles.firstBanner]}>
               <Text style={styles.bannerText}>Não há apiários registrados</Text>
@@ -126,26 +141,40 @@ const Page = () => {
           </>
         ) : (
           <>
-            <View style={[styles.firstBanner]}>
+            <TouchableOpacity
+              style={[styles.firstBanner]}
+              onPress={toggleModalApiaries}
+            >
               <Text style={styles.bannerText}>
-                {hives} Apiários registrados
+                {hivesQuantity} Apiários registrados
               </Text>
-            </View>
-            <View style={[styles.secondBanner]}>
-              {bees > 1 ? (
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.secondBanner]}
+              onPress={toggleModalBees}
+            >
+              {beesQuantity > 1 ? (
                 <Text style={styles.bannerText}>
-                  {bees} Espécies de abelhas
+                  {beesQuantity} Espécies de abelhas
+                </Text>
+              ) : beesQuantity === 1 ? (
+                <Text style={styles.bannerText}>
+                  {beesQuantity} Espécie de abelha
                 </Text>
               ) : (
-                <Text style={styles.bannerText}>{bees} Espécie de abelha</Text>
+                <Text style={styles.bannerText}>
+                  Não há espécies de abelhas
+                </Text>
               )}
-            </View>
+            </TouchableOpacity>
           </>
         )}
         <View style={styles.buttonsContainer}>
           <TouchableOpacity
             style={[styles.button, defaultStyles.shadow]}
             onPress={() => router.push("../editProfile")}
+            disabled={loading}
           >
             <Text style={styles.buttonText}>Editar</Text>
           </TouchableOpacity>
@@ -161,6 +190,20 @@ const Page = () => {
           </TouchableOpacity>
         </View>
       </View>
+      {hives && (
+        <>
+          <ModalApiaries
+            isVisible={isModalApiaries}
+            hives={hives}
+            onClose={toggleModalApiaries}
+          />
+          <ModalBees
+            isVisible={isModalBees}
+            onClose={toggleModalBees}
+            bees={bees}
+          />
+        </>
+      )}
     </SafeAreaView>
   );
 };
