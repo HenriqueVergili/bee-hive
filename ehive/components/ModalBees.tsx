@@ -17,6 +17,7 @@ interface Bee {
   baselineHumidity: string;
   baselineTemperature: string;
   baselineSound: string;
+  baselineWeight: string;
 }
 
 interface ModalProps {
@@ -26,7 +27,6 @@ interface ModalProps {
 }
 
 const ModalBees: React.FC<ModalProps> = ({ isVisible, onClose, bees }) => {
-  console.log("beesasdad:", bees);
   if (!bees || bees.length === 0) {
     return (
       <Modal

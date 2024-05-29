@@ -52,6 +52,9 @@ export const AuthProvider = ({ children }: any) => {
       const password = await SecureStore.getItemAsync(PASSWORD_USER);
       if (email && password) {
         setAuthState({ email, password, authenticated: true, isLoaded: true });
+        await getUserByEmail(email).then((data) => {
+          setUser(data);
+        });
       } else {
         setAuthState({
           email: null,
