@@ -19,7 +19,7 @@ import { useUser } from "../context/UserContext";
 import { defaultStyles } from "@/constants/Styles";
 import * as ImagePicker from "expo-image-picker";
 import HeaderBanner from "@/components/HeaderBanner";
-import { updateUserDescription } from "@/services/apiService";
+import { updateUserProfile } from "@/services/apiService";
 import { useAssets } from "expo-asset";
 import { useNavigation } from "expo-router";
 
@@ -54,7 +54,7 @@ const EditProfile = () => {
     setLoading(true);
     try {
       updateUser(formData);
-      await updateUserDescription(formData.description);
+      await updateUserProfile(formData);
 
       navigation.goBack();
       // Alert.alert("Sucesso", "Perfil atualizado com sucesso");

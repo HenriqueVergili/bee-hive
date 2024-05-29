@@ -17,6 +17,7 @@ import { getHivesByUserEmail } from "@/services/apiService";
 import { Skeleton } from "moti/skeleton";
 import ModalApiaries from "@/components/ModalApiaries";
 import ModalBees from "@/components/ModalBees";
+import { Ionicons } from "@expo/vector-icons";
 
 const Page = () => {
   const { onLogout } = useAuth();
@@ -190,6 +191,32 @@ const Page = () => {
           </TouchableOpacity>
         </View>
       </View>
+      <TouchableOpacity
+        style={[
+          styles.buttonSupport,
+          defaultStyles.shadow,
+          { backgroundColor: "green", width: "35%" },
+        ]}
+        onPress={() => console.log("Suporte")}
+        disabled={loading}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons
+            name="chatbox-ellipses"
+            size={20}
+            color="white"
+            style={{ marginRight: 5 }}
+          />
+          <Text style={[styles.buttonText, { marginTop: 0 }]}>Suporte</Text>
+        </View>
+      </TouchableOpacity>
+
       {hives && (
         <>
           <ModalApiaries
@@ -261,6 +288,16 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     justifyContent: "center",
   },
+  buttonSupport: {
+    backgroundColor: "#FFB300",
+    borderRadius: 10,
+    height: 40,
+    position: "absolute",
+    bottom: 10,
+    right: 10,
+    justifyContent: "center",
+  },
+
   buttonText: {
     color: "white",
     textAlign: "center",

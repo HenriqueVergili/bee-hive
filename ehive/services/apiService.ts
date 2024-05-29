@@ -24,7 +24,10 @@ async function getUserByEmail(email: string): Promise<any> {
   }
 }
 
-async function updateUserDescription(description: string): Promise<any> {
+async function updateUserProfile(
+  description: string,
+  name: string
+): Promise<any> {
   try {
     const response = await fetch(
       `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-description`,
@@ -33,9 +36,10 @@ async function updateUserDescription(description: string): Promise<any> {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ description }),
+        body: JSON.stringify({ description, name }),
       }
     );
+    console.log("response", response);
     return response;
   } catch (error) {
     console.error("Erro ao obter dados do servidor:", error);
@@ -92,7 +96,7 @@ async function getHiveDetailsByID(
 export {
   getHivesByUserEmail,
   getUserByEmail,
-  updateUserDescription,
+  updateUserProfile,
   setUserHive,
   getHiveDetailsByID,
 };
