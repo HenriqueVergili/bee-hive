@@ -7,18 +7,19 @@ import {
   Image,
   ScrollView,
   SafeAreaView,
-  ActivityIndicator,
   Alert,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import { useNavigation } from "expo-router";
 import { getHiveDetailsByID } from "@/services/apiService";
 import { useRoute } from "@react-navigation/native";
 import HeaderBanner from "@/components/HeaderBanner";
 import { Skeleton } from "moti/skeleton";
 import { defaultStyles } from "@/constants/Styles";
-
+import { CartesianChart, Line } from "victory-native";
+import { useFont } from "@shopify/react-native-skia";
+import { format } from "date-fns";
 interface HiveData {
+  map: any;
   temperature: string;
   date: string;
   generalInfo: string;
@@ -37,25 +38,23 @@ const TempMonitoring: React.FC = () => {
   const [title, setTitle] = useState<string>("Geral");
   const [hiveData, setHiveData] = useState<HiveData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const font = useFont(require("../../assets/fonts/SpaceMono-Regular.ttf"));
 
   useEffect(() => {
+    if (!hive) {
+      return;
+    }
     console.log("hiveaaaId:", hive, apiaryName);
     const fetchHiveData = async () => {
       try {
         const data = await getHiveDetailsByID(hive as string, 5)
           .then((response) => {
-            if (response.issues[0].code === "invalid_string") {
-              return;
-            }
             setHiveData(response);
+            console.log("dados para o graficos", response);
           })
           .catch((error) => {
             console.error("Failed to fetch hive data:", error);
           });
-
-        console.log("hiveData:", data);
-      } catch (error) {
-        console.error("Failed to fetch hive data:", error);
       } finally {
         setLoading(false);
       }
@@ -66,7 +65,6 @@ const TempMonitoring: React.FC = () => {
 
   useEffect(() => {
     if (hiveData) {
-      console.log("hiveData:", hiveData);
       setContent(hiveData.generalInfo);
     }
   }, [hiveData]);
@@ -213,10 +211,35 @@ const TempMonitoring: React.FC = () => {
         </View>
         <View style={[styles.mainContainer, defaultStyles.shadow]}>
           <View style={styles.textContainer}>
-            <Text style={styles.text}>{hiveData.temperature}</Text>
-            <Text style={styles.dateText}>{hiveData.date}</Text>
+            {/* aqui tem q ter o animated text  */}
+            <View style={{ height: 300 }}>
+              <CartesianChart
+                axisOptions={{
+                  font,
+                  tickCount: 5,
+                  labelOffset: { x: -2, y: 0 },
+                  formatYLabel: (value) => `${value}°C`,
+                  formatXLabel: (ms) => format(new Date(ms), "dd/MM"),
+                }}
+                data={hiveData}
+                xKey="createdAt"
+                yKeys={["temperature"]}
+              >
+                {/* 👇 render function exposes various data, such as points. */}
+                {({ points }) => (
+                  console.log("points", points),
+                  (
+                    // 👇 and we'll use the Line component to render a line path.
+                    <Line
+                      points={points.temperature}
+                      color="red"
+                      strokeWidth={3}
+                    />
+                  )
+                )}
+              </CartesianChart>
+            </View>
           </View>
-          <Text style={styles.graphicPlaceholder}>GRAFICO</Text>
         </View>
         <View style={[styles.mainContainer, defaultStyles.shadow]}>
           <View style={styles.textContainer}>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
 import MainHeader from "@/components/MainHeader";
 import { router, useNavigation } from "expo-router";
@@ -7,6 +7,7 @@ import ModalHiveInfo from "@/components/ModalHiveInfo";
 import { Hive } from "@/types/Hive";
 import { useUser } from "@/app/context/UserContext";
 import HiveInfoBanner from "@/components/HiveInfoBanner";
+import { getHivesByUserEmail } from "@/services/apiService";
 
 const hivess: Hive[] = [
   {
@@ -33,6 +34,7 @@ const hivess: Hive[] = [
 ];
 
 const Page: React.FC = () => {
+  const { user } = useUser();
   const navigation = useNavigation() as any;
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
@@ -59,7 +61,21 @@ const Page: React.FC = () => {
     );
   };
 
-  const { user } = useUser();
+  useEffect(() => {
+    const getHives = async () => {
+      if (!user) return;
+      await getHivesByUserEmail(user?.email)
+        .then((data) => {
+          setHives(data);
+        })
+        .catch((error) => {
+          console.error("Erro ao obter dados do apiário:", error);
+        });
+    };
+
+    getHives();
+  }, [user]);
+
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
 
   return (
