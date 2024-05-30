@@ -24,10 +24,11 @@ async function getUserByEmail(email: string): Promise<any> {
   }
 }
 
-async function updateUserProfile(
-  description: string,
-  name: string
-): Promise<any> {
+async function updateUserProfile(formData: {
+  name: string;
+  description: string;
+  avatar: string;
+}): Promise<any> {
   try {
     const response = await fetch(
       `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-description`,
@@ -36,7 +37,7 @@ async function updateUserProfile(
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ description, name }),
+        body: JSON.stringify(formData),
       }
     );
     console.log("response", response);
