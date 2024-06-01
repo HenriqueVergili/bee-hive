@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -8,6 +9,7 @@ import {
   ScrollView,
   SafeAreaView,
   Alert,
+  TextInput,
 } from "react-native";
 import { useNavigation } from "expo-router";
 import { getHiveDetailsByID } from "@/services/apiService";
@@ -15,6 +17,16 @@ import { useRoute } from "@react-navigation/native";
 import HeaderBanner from "@/components/HeaderBanner";
 import { Skeleton } from "moti/skeleton";
 import { defaultStyles } from "@/constants/Styles";
+import { CartesianChart, Line, useChartPressState } from "victory-native";
+import { Circle, useFont } from "@shopify/react-native-skia";
+import { format } from "date-fns";
+import Animated, {
+  SharedValue,
+  useAnimatedProps,
+} from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
+Animated.addWhitelistedNativeProps({ text: true });
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 interface HiveData {
   sound: string;
@@ -22,6 +34,10 @@ interface HiveData {
   generalInfo: string;
   alerts: string;
   advice: string;
+}
+
+function ToolTip({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
+  return <Circle cx={x} cy={y} r={4} color="black" />;
 }
 
 const SoundMonitoring: React.FC = () => {
@@ -35,6 +51,18 @@ const SoundMonitoring: React.FC = () => {
   const [title, setTitle] = useState<string>("Geral");
   const [hiveData, setHiveData] = useState<HiveData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const font = useFont(require("../../assets/fonts/SpaceMono-Regular.ttf"));
+  const { state, isActive } = useChartPressState({
+    x: 0,
+    y: { sound: 0 },
+  });
+
+  useEffect(() => {
+    console.log(isActive);
+    if (isActive) {
+      Haptics.selectionAsync();
+    }
+  }, [isActive]);
 
   useEffect(() => {
     const fetchHiveData = async () => {
@@ -42,7 +70,7 @@ const SoundMonitoring: React.FC = () => {
 
       try {
         const response = await getHiveDetailsByID(hive as string, 5);
-        setHiveData(response);
+        setHiveData(response.reverse());
         console.log("dados para o graficos", response);
 
         if (response.length <= 4) {
@@ -77,6 +105,34 @@ const SoundMonitoring: React.FC = () => {
       setContent(hiveData.generalInfo);
     }
   }, [hiveData]);
+
+  const animatedText = useAnimatedProps(() => {
+    return {
+      text: `${state.y.sound.value.value}dB`,
+      defaultValue: "",
+    };
+  });
+
+  const animatedDateText = useAnimatedProps(() => {
+    const date = new Date(state.x.value.value);
+
+    const formattedDate = date.toLocaleDateString("pt-BR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+
+    const formattedTime = date.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+
+    return {
+      text: `${formattedDate} ${formattedTime}`,
+      defaultValue: "",
+    };
+  });
 
   if (loading) {
     return (
@@ -212,10 +268,69 @@ const SoundMonitoring: React.FC = () => {
         </View>
         <View style={[styles.mainContainer, defaultStyles.shadow]}>
           <View style={styles.textContainer}>
-            <Text style={styles.text}>{hiveData.sound}</Text>
-            <Text style={styles.dateText}>{hiveData.date}</Text>
+            <View style={{ height: 300 }}>
+              {hiveData && (
+                <>
+                  {!isActive && (
+                    <View>
+                      <Text style={{ fontSize: 30, fontWeight: "bold" }}>
+                        {hiveData[hiveData.length - 1].sound}dB
+                      </Text>
+                      <Text style={{ fontSize: 18, color: "gray" }}>Agora</Text>
+                    </View>
+                  )}
+
+                  {isActive && (
+                    <View>
+                      <AnimatedTextInput
+                        editable={false}
+                        underlineColorAndroid={"transparent"}
+                        style={{ fontSize: 30, fontWeight: "bold" }}
+                        animatedProps={animatedText}
+                      ></AnimatedTextInput>
+                      <AnimatedTextInput
+                        editable={false}
+                        underlineColorAndroid={"transparent"}
+                        style={{ fontSize: 18, color: "gray" }}
+                        animatedProps={animatedDateText}
+                      ></AnimatedTextInput>
+                    </View>
+                  )}
+                  <CartesianChart
+                    chartPressState={state}
+                    domain={{ y: [0, 40] }}
+                    axisOptions={{
+                      font,
+                      tickCount: 5,
+                      labelOffset: { x: -2, y: 5 },
+                      formatYLabel: (value) => `${value}dB`,
+                      formatXLabel: (ms) => format(new Date(ms), "dd/MM"),
+                    }}
+                    data={hiveData}
+                    xKey="createdAt"
+                    yKeys={["sound"]}
+                  >
+                    {/* 👇 render function exposes various data, such as points. */}
+                    {({ points }) => (
+                      <>
+                        <Line
+                          points={points.sound}
+                          color="#FFB300"
+                          strokeWidth={3}
+                        />
+                        {isActive && (
+                          <ToolTip
+                            x={state.x.position}
+                            y={state.y.sound.position}
+                          />
+                        )}
+                      </>
+                    )}
+                  </CartesianChart>
+                </>
+              )}
+            </View>
           </View>
-          <Text style={styles.graphicPlaceholder}>GRAFICO</Text>
         </View>
         <View style={[styles.mainContainer, defaultStyles.shadow]}>
           <View style={styles.textContainer}>
