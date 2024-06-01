@@ -28,9 +28,8 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
     console.log("HandleSave");
     const updatedHive = { ...hive, details };
     console.log("Updated Hive: ", updatedHive);
-    // Call onClose with the updated hive
     onClose(updatedHive);
-    // You can add logic here to save the updated hive to the backend
+    // TODO: mandar o request para o backend para update o details
   };
 
   return (

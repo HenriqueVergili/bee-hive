@@ -8,37 +8,17 @@ import { Hive } from "@/types/Hive";
 import { useUser } from "@/app/context/UserContext";
 import HiveInfoBanner from "@/components/HiveInfoBanner";
 import { getHivesByUserEmail } from "@/services/apiService";
-
-const hivess: Hive[] = [
-  {
-    id: 1,
-    name: "Apiário Sorocaba",
-    temperature: 28,
-    humidity: 40,
-    sound: 55,
-    weight: 8,
-    imageUrl: "https://picsum.photos/1000/700",
-    details: "Detalhes da colmeia 1...",
-  },
-  {
-    id: 2,
-    name: "Apiário São Paulo",
-    temperature: 30,
-    humidity: 35,
-    sound: 60,
-    weight: 10,
-    imageUrl: "https://picsum.photos/1000/700",
-    details: "Detalhes da colmeia 2...",
-  },
-  // Adicione mais colmeias conforme necessário
-];
+import { set } from "date-fns";
+import { Skeleton } from "moti/skeleton";
+import { StatusBar } from "expo-status-bar";
 
 const Page: React.FC = () => {
+  const [loading, setLoading] = useState(true);
   const { user } = useUser();
   const navigation = useNavigation() as any;
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
-  const [hives, setHives] = useState<Hive[]>(hivess);
+  const [hives, setHives] = useState<Hive[]>([]);
 
   const toggleInfoModal = (hive: Hive) => {
     setSelectedHive(hive);
@@ -71,6 +51,7 @@ const Page: React.FC = () => {
         .catch((error) => {
           console.error("Erro ao obter dados do apiário:", error);
         });
+      setLoading(false);
     };
 
     getHives();
@@ -78,8 +59,31 @@ const Page: React.FC = () => {
 
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <MainHeader title={"E-Hive"} />
+        <ScrollView
+          contentInsetAdjustmentBehavior="always"
+          style={{
+            width: "85%",
+            alignSelf: "center",
+          }}
+        >
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 55 }} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="always">
         <MainHeader title={title} />
         {hives.map((hive) => (
@@ -124,7 +128,15 @@ const Page: React.FC = () => {
           onClose={handleModalClose}
         />
       )}
-    </SafeAreaView>
+      <StatusBar
+        style="dark"
+        backgroundColor={"transparent"}
+        translucent={true}
+        animated={true}
+        hideTransitionAnimation={"fade"}
+        networkActivityIndicatorVisible={false}
+      />
+    </View>
   );
 };
 

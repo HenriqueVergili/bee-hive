@@ -19,7 +19,9 @@ const HeaderBanner = ({ title }: { title: string }) => {
             />
           )}
         </View>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title}>
+          {title.length > 24 ? title.substring(0, 24) : title}
+        </Text>
         <View style={{ width: 45 }} />
       </View>
     </View>

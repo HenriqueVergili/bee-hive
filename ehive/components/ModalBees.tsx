@@ -24,9 +24,15 @@ interface ModalProps {
   isVisible: boolean;
   bees: Bee[];
   onClose: () => void;
+  beesQuantity: number;
 }
 
-const ModalBees: React.FC<ModalProps> = ({ isVisible, onClose, bees }) => {
+const ModalBees: React.FC<ModalProps> = ({
+  isVisible,
+  onClose,
+  bees,
+  beesQuantity,
+}) => {
   if (!bees || bees.length === 0) {
     return (
       <Modal
@@ -47,7 +53,7 @@ const ModalBees: React.FC<ModalProps> = ({ isVisible, onClose, bees }) => {
 
   const shareInfo = () => {
     Share.share({
-      message: `Eu possuo ${bees.length} abelhas de diferentes espécies. 🐝`,
+      message: `Eu possuo ${beesQuantity} espécie de abelhas nos meus apiários! 🐝`,
     });
   };
 
@@ -84,7 +90,7 @@ const ModalBees: React.FC<ModalProps> = ({ isVisible, onClose, bees }) => {
             Espécie:{" "}
             <Text style={{ fontFamily: "Poppins_700Bold" }}>{species}</Text> -{" "}
             <Text style={{ fontFamily: "Poppins_700Bold" }}>
-              {speciesCount[species]} abelhas
+              {speciesCount[species]} apiários
             </Text>
           </Text>
         ))}

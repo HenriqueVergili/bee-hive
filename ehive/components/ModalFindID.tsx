@@ -36,7 +36,7 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose }) => {
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             O ID é um código de 6 caracteres{" "}
           </Text>{" "}
-          que se encontra na placa.
+          que se encontra na lateral da caixa.
         </Text>
 
         <Text style={{ fontFamily: "Poppins_400Regular", marginTop: 10 }}>

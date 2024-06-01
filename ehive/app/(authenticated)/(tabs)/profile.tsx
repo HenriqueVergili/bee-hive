@@ -33,7 +33,7 @@ const Page = () => {
   const countUniqueBeeSpeciesTotal = (apiaries: any) => {
     const uniqueSpeciesSet = new Set();
     for (const apiary of apiaries) {
-      uniqueSpeciesSet.add(apiary.beeSpeciesId);
+      uniqueSpeciesSet.add(apiary.beeSpecies);
     }
     return uniqueSpeciesSet.size;
   };
@@ -228,6 +228,7 @@ const Page = () => {
             isVisible={isModalBees}
             onClose={toggleModalBees}
             bees={bees}
+            beesQuantity={beesQuantity}
           />
         </>
       )}
