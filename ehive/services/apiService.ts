@@ -29,6 +29,7 @@ async function updateUserProfile(formData: {
   description: string;
   avatar: string;
 }): Promise<any> {
+  console.log("formData", formData);
   try {
     const response = await fetch(
       `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-description`,
@@ -40,8 +41,10 @@ async function updateUserProfile(formData: {
         body: JSON.stringify(formData),
       }
     );
-    console.log("response", response);
-    return response;
+
+    const responseData = await response.json();
+    console.log("response", responseData);
+    return responseData;
   } catch (error) {
     console.error("Erro ao obter dados do servidor:", error);
     throw error;

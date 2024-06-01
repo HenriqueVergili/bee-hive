@@ -38,23 +38,33 @@ const HumidityMonitoring: React.FC = () => {
 
   useEffect(() => {
     const fetchHiveData = async () => {
-      try {
-        const data = await getHiveDetailsByID(hive as string, 5)
-          .then((response) => {
-            if (response.issues[0].code === "invalid_string") {
-              return;
-            }
-            setHiveData(response);
-          })
-          .catch((error) => {
-            console.error("Failed to fetch hive data:", error);
-          });
+      let shouldSetLoading = true;
 
-        console.log("hiveData:", data);
+      try {
+        const response = await getHiveDetailsByID(hive as string, 5);
+        setHiveData(response);
+        console.log("dados para o graficos", response);
+
+        if (response.length <= 4) {
+          Alert.alert(
+            "Aguarde um momento",
+            "Ainda estamos coletando os dados para o gráfico, por favor aguarde mais um pouco!",
+            [
+              {
+                text: "OK",
+                onPress: () => navigation.goBack(),
+              },
+            ]
+          );
+          shouldSetLoading = false;
+          return;
+        }
       } catch (error) {
         console.error("Failed to fetch hive data:", error);
       } finally {
-        setLoading(false);
+        if (shouldSetLoading) {
+          setLoading(false);
+        }
       }
     };
 
