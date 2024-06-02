@@ -91,6 +91,7 @@ export default function Push() {
         setExpoPushToken(token);
         console.log(token, "expoPushToken");
 
+        //TODO: SALVAR NO BANCO DE DADOS EXPOPUSHTOKEN
         // const result = await backendClient
         //   ?.collection("users")
         //   .update(backendClient?.authStore.model?.id, {
@@ -117,16 +118,6 @@ export default function Push() {
           "Dados da notificação recebida:",
           response.notification.request.content.data
         );
-        const chatUser = response.notification.request.content.data.chatUser;
-        const postId = response.notification.request.content.data.postId;
-
-        if (chatUser) {
-          navigation.navigate("chat", { receiver: JSON.parse(chatUser) });
-        }
-
-        if (postId) {
-          navigation.navigate("GenericPost", { postId });
-        }
       });
 
     return () => {

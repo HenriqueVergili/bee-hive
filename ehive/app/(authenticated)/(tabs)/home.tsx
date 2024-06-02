@@ -27,20 +27,24 @@ const Page: React.FC = () => {
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
   const [hives, setHives] = useState<Hive[]>([]);
-  const [refreshing, setRefreshing] = React.useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const POLL_INTERVAL = 5000; // Poll every 5 seconds
+
+  const fetchHives = async () => {
+    if (!user) return;
+    try {
+      const data = await getHivesByUserEmail(user.email);
+      setHives(data);
+    } catch (error) {
+      console.error("Erro ao obter dados do apiário:", error);
+    }
+  };
 
   const onRefresh = React.useCallback(() => {
     if (!user) return;
     setRefreshing(true);
-    getHivesByUserEmail(user?.email)
-      .then((data) => {
-        setHives(data);
-      })
-      .catch((error) => {
-        console.error("Erro ao obter dados do apiário:", error);
-      })
-      .finally(() => setRefreshing(false));
-  }, []);
+    fetchHives().finally(() => setRefreshing(false));
+  }, [user]);
 
   const toggleInfoModal = (hive: Hive) => {
     setSelectedHive(hive);
@@ -64,19 +68,17 @@ const Page: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!user) return;
+
     const getHives = async () => {
-      if (!user) return;
-      await getHivesByUserEmail(user?.email)
-        .then((data) => {
-          setHives(data);
-        })
-        .catch((error) => {
-          console.error("Erro ao obter dados do apiário:", error);
-        });
+      await fetchHives();
       setLoading(false);
     };
 
     getHives();
+
+    const intervalId = setInterval(fetchHives, POLL_INTERVAL);
+    return () => clearInterval(intervalId);
   }, [user]);
 
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
