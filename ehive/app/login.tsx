@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     color: "white",
     textAlign: "center",
     fontSize: 20,
-    marginTop: 10,
+    justifyContent: "center",
     fontFamily: "Poppins_900Black",
   },
   input: {

@@ -30,11 +30,10 @@ async function updateUserProfile(
   email: string,
   name: string,
   description: string,
-  avatar: string,
-  actualImage: string | undefined | null
+  avatar: string
 ): Promise<any> {
   try {
-    if (actualImage !== "") {
+    if (avatar !== "") {
       console.log("Enviando imagem de perfil");
       const formData = new FormData();
       formData.append("image", {

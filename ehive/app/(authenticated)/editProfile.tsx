@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Image,
   StyleSheet,
   Alert,
   ActivityIndicator,
@@ -14,6 +13,7 @@ import {
   Keyboard,
   ScrollView,
 } from "react-native";
+import { Image } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "../context/UserContext";
 import { defaultStyles } from "@/constants/Styles";
@@ -58,8 +58,7 @@ const EditProfile = () => {
         user!.email,
         formData.name,
         formData.description,
-        formData.imageUrl,
-        user?.imageUrl
+        formData.imageUrl
       );
 
       navigation.goBack();
@@ -121,23 +120,17 @@ const EditProfile = () => {
                   <Image
                     source={{ uri: formData.imageUrl }}
                     style={styles.avatar}
-                    resizeMethod="resize"
-                    resizeMode="cover"
                   />
                 ) : user?.imageUrl ? (
                   <Image
                     source={{ uri: user?.imageUrl }}
                     style={styles.avatar}
-                    resizeMethod="resize"
-                    resizeMode="cover"
                   />
                 ) : (
                   assets && (
                     <Image
                       source={{ uri: assets[0].uri }}
                       style={styles.avatar}
-                      resizeMethod="resize"
-                      resizeMode="cover"
                     />
                   )
                 )}

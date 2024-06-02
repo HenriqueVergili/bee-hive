@@ -109,12 +109,13 @@ const styles = StyleSheet.create({
     height: 50,
     marginTop: 20,
     alignSelf: "center",
+    justifyContent: "center",
   },
   buttonText: {
     color: "white",
     textAlign: "center",
+    justifyContent: "center",
     fontSize: 20,
-    marginTop: 10,
     fontFamily: "Poppins_900Black",
   },
   shadow: {

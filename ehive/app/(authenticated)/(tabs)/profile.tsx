@@ -1,12 +1,12 @@
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   Alert,
   StyleSheet,
   Linking,
 } from "react-native";
+import { Image } from "expo-image";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { router } from "expo-router";
@@ -113,15 +113,11 @@ const Page = () => {
               <Image
                 source={require("@/assets/images/default-avatar.jpg")}
                 style={styles.avatarImage}
-                resizeMethod="resize"
-                resizeMode="cover"
               />
             ) : (
               <Image
                 source={{ uri: user?.imageUrl }}
                 style={styles.avatarImage}
-                resizeMethod="resize"
-                resizeMode="cover"
               />
             )}
           </View>

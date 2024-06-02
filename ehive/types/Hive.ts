@@ -1,5 +1,5 @@
 export interface Hive {
-  id: number;
+  id: string;
   name: string;
   temperature: number;
   humidity: number;
