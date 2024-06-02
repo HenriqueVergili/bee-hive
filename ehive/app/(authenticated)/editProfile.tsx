@@ -30,18 +30,18 @@ const EditProfile = () => {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    avatar: "",
+    imageUrl: "",
   });
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     if (user) {
-      const { name, description, avatar } = user;
+      const { name, description, imageUrl } = user;
       setFormData({
         name: name || "",
         description: description || "",
-        avatar: avatar || "",
+        imageUrl: "",
       });
     }
   }, [user]);
@@ -54,10 +54,15 @@ const EditProfile = () => {
     setLoading(true);
     try {
       updateUser(formData);
-      await updateUserProfile(formData);
+      await updateUserProfile(
+        user!.email,
+        formData.name,
+        formData.description,
+        formData.imageUrl,
+        user?.imageUrl
+      );
 
       navigation.goBack();
-      // Alert.alert("Sucesso", "Perfil atualizado com sucesso");
     } catch (error) {
       Alert.alert("Erro", "Erro ao atualizar perfil");
     } finally {
@@ -70,11 +75,11 @@ const EditProfile = () => {
       mediaTypes: ImagePicker.MediaTypeOptions.All,
       allowsEditing: true,
       aspect: [4, 3],
-      quality: 1,
+      quality: 0.75,
     });
 
     if (!result.canceled) {
-      handleChange("avatar", result.assets[0].uri);
+      handleChange("imageUrl", result.assets[0].uri);
     }
   };
 
@@ -112,25 +117,31 @@ const EditProfile = () => {
                 onPress={pickImage}
                 style={styles.avatarContainer}
               >
-                {formData.avatar === "" && assets && (
+                {formData.imageUrl ? (
                   <Image
-                    source={{
-                      uri: assets[0].uri,
-                    }}
+                    source={{ uri: formData.imageUrl }}
                     style={styles.avatar}
                     resizeMethod="resize"
-                    resizeMode="contain"
+                    resizeMode="cover"
                   />
+                ) : user?.imageUrl ? (
+                  <Image
+                    source={{ uri: user?.imageUrl }}
+                    style={styles.avatar}
+                    resizeMethod="resize"
+                    resizeMode="cover"
+                  />
+                ) : (
+                  assets && (
+                    <Image
+                      source={{ uri: assets[0].uri }}
+                      style={styles.avatar}
+                      resizeMethod="resize"
+                      resizeMode="cover"
+                    />
+                  )
                 )}
 
-                {formData.avatar !== "" && (
-                  <Image
-                    source={{ uri: formData.avatar }}
-                    style={styles.avatar}
-                    resizeMethod="resize"
-                    resizeMode="contain"
-                  />
-                )}
                 <Text style={styles.changeAvatarText}>Alterar Avatar</Text>
               </TouchableOpacity>
               <TextInput

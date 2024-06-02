@@ -4,7 +4,7 @@ interface User {
   email: string;
   name?: string;
   description?: string;
-  avatar?: string;
+  imageUrl?: string;
 }
 
 interface UserContextType {

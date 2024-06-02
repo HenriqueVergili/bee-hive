@@ -1,3 +1,5 @@
+import { Alert } from "react-native";
+
 async function getHivesByUserEmail(email: string): Promise<any> {
   try {
     const response = await fetch(
@@ -24,21 +26,51 @@ async function getUserByEmail(email: string): Promise<any> {
   }
 }
 
-async function updateUserProfile(formData: {
-  name: string;
-  description: string;
-  avatar: string;
-}): Promise<any> {
-  console.log("formData", formData);
+async function updateUserProfile(
+  email: string,
+  name: string,
+  description: string,
+  avatar: string,
+  actualImage: string | undefined | null
+): Promise<any> {
   try {
+    if (actualImage !== "") {
+      console.log("Enviando imagem de perfil");
+      const formData = new FormData();
+      formData.append("image", {
+        uri: avatar,
+        name: "image.jpg",
+        type: "image/jpg",
+      });
+
+      try {
+        const response = await fetch(
+          `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-user/${email}`,
+          {
+            method: "POST",
+            body: formData,
+            headers: {},
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Erro ao enviar imagem");
+        }
+
+        console.log("Imagem enviada com sucesso");
+      } catch (error) {
+        console.error("Erro ao enviar imagem:", error);
+        Alert.alert("Erro", `Erro ao enviar imagem: ${error}`);
+      }
+    }
     const response = await fetch(
-      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-description`,
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-by-email/${email}`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ name, description }),
       }
     );
 

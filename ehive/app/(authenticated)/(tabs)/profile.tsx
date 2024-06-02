@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   Alert,
   StyleSheet,
+  Linking,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
@@ -78,6 +79,9 @@ const Page = () => {
     setModalBees(!isModalBees);
   };
 
+  const whatsappHelp = () => {
+    Linking.openURL("whatsapp://app");
+  };
   return (
     <SafeAreaView style={styles.container}>
       <MainHeader title="Perfil do Usuário" />
@@ -105,19 +109,19 @@ const Page = () => {
                 colorMode="light"
                 radius="round"
               />
-            ) : user?.avatar === "" || user?.avatar === undefined ? (
+            ) : user?.imageUrl === "" || user?.imageUrl === undefined ? (
               <Image
                 source={require("@/assets/images/default-avatar.jpg")}
                 style={styles.avatarImage}
                 resizeMethod="resize"
-                resizeMode="contain"
+                resizeMode="cover"
               />
             ) : (
               <Image
-                source={{ uri: user?.avatar }}
+                source={{ uri: user?.imageUrl }}
                 style={styles.avatarImage}
                 resizeMethod="resize"
-                resizeMode="contain"
+                resizeMode="cover"
               />
             )}
           </View>
@@ -197,7 +201,7 @@ const Page = () => {
           defaultStyles.shadow,
           { backgroundColor: "green", width: "35%" },
         ]}
-        onPress={() => console.log("Suporte")}
+        onPress={() => whatsappHelp()}
         disabled={loading}
       >
         <View
