@@ -10,6 +10,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,6 +23,7 @@ import { useAuth } from "./context/AuthContext";
 
 const Page = () => {
   const route = useRoute();
+  const [loading, setLoading] = React.useState(false);
   const { email, name } = route.params as { email: string; name: string };
   const { onRegister } = useAuth();
   console.log("passou", email, name);
@@ -37,7 +39,6 @@ const Page = () => {
   const handleSignup = async () => {
     if (senha1 !== senha2) {
       Alert.alert("Criação de Conta", "As senhas não correspondem");
-      // setError("As senhas não correspondem");
       return;
     }
 
@@ -46,14 +47,15 @@ const Page = () => {
         "Criação de Conta",
         "A senha deve ter no mínimo 6 caracteres"
       );
-      // setError("A senha deve ter no mínimo 6 caracteres");
       return;
     }
 
     if (Keyboard.isVisible()) Keyboard.dismiss();
 
     if (onRegister) {
+      setLoading(true);
       const response = await onRegister(email, name, senha1);
+      setLoading(false);
       if (response === 200) {
         router.push("/login");
       } else {
@@ -61,8 +63,6 @@ const Page = () => {
         console.error("Erro ao criar conta", response);
       }
     }
-
-    // Continuar com o processo de login aqui
   };
 
   return (
@@ -118,8 +118,17 @@ const Page = () => {
             <TouchableOpacity
               onPress={handleSignup}
               style={[defaultStyles.button, defaultStyles.shadow]}
+              disabled={loading}
             >
-              <Text style={styles.buttonText}>Criar Conta</Text>
+              {loading ? (
+                <ActivityIndicator
+                  size="large"
+                  color="white"
+                  style={styles.buttonText}
+                />
+              ) : (
+                <Text style={styles.buttonText}>Criar Conta</Text>
+              )}
             </TouchableOpacity>
 
             <Text
@@ -182,7 +191,6 @@ const styles = StyleSheet.create({
     color: "white",
     textAlign: "center",
     fontSize: 20,
-    marginTop: 10,
     fontFamily: "Poppins_900Black",
   },
   input: {

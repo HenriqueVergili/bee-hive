@@ -189,8 +189,8 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "white",
     textAlign: "center",
+    justifyContent: "center",
     fontSize: 20,
-    marginTop: 10,
     fontFamily: "Poppins_900Black",
   },
   input: {
