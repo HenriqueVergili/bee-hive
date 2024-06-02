@@ -1,19 +1,21 @@
-// ModalComponent.tsx
 import React from "react";
 import {
   View,
   Text,
   StyleSheet,
-  Image,
-  KeyboardAvoidingView,
   Keyboard,
+  TouchableOpacity,
+  Alert,
 } from "react-native";
+import { Image } from "expo-image";
 import Modal from "react-native-modal";
 import { Hive } from "@/types/Hive";
 import {
   TextInput,
   TouchableWithoutFeedback,
 } from "react-native-gesture-handler";
+import ImagePickerModal from "./ImagePickerModal";
+import * as ImagePicker from "expo-image-picker";
 
 interface ModalProps {
   isVisible: boolean;
@@ -23,14 +25,94 @@ interface ModalProps {
 
 const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
   const [details, setDetails] = React.useState(hive.details);
-  console.log(hive);
+  const [image, setImage] = React.useState(hive.imageUrl);
+  const [isModalChoicesVisible, setModalChoicesVisible] = React.useState(false);
+
   const handleSave = () => {
-    console.log("HandleSave");
-    const updatedHive = { ...hive, details };
-    console.log("Updated Hive: ", updatedHive);
+    const updatedHive = { ...hive, details, imageUrl: image };
     onClose(updatedHive);
-    // TODO: mandar o request para o backend para update o details
   };
+
+  const toggleModalChoices = () => {
+    if (Keyboard.isVisible()) {
+      Keyboard.dismiss();
+      return;
+    }
+    setModalChoicesVisible(!isModalChoicesVisible);
+  };
+
+  const saveImage = async (imageSelected: any) => {
+    const formData = new FormData();
+    formData.append("image", {
+      uri: imageSelected,
+      name: "image.jpg",
+      type: "image/jpg",
+    });
+
+    try {
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-hive/${hive.id}`,
+        {
+          method: "POST",
+          body: formData,
+          headers: {},
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Erro ao enviar imagem");
+      }
+
+      const data = await response.json();
+      console.log("Imagem enviada com sucesso", data.imageUrl);
+      setImage(data.imageUrl);
+    } catch (error) {
+      console.error("Erro ao enviar imagem:", error);
+      Alert.alert("Erro", `Erro ao enviar imagem: ${error}`);
+    }
+  };
+
+  const pickImage = async () => {
+    let result: any = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.cancelled) {
+      console.log(result.assets[0].uri);
+      setImage(result.assets[0].uri);
+      setModalChoicesVisible(false);
+      await saveImage(result.assets[0].uri);
+    }
+  };
+
+  const openCamera = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (permissionResult.granted === false) {
+      alert("Permissão para acessar a câmera é necessária!");
+      return;
+    }
+
+    let result: any = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    console.log(result);
+
+    if (!result.cancelled) {
+      setImage(result.assets[0].uri);
+      setModalChoicesVisible(false);
+      await saveImage(result.assets[0].uri);
+    }
+  };
+
+  if (!hive) return null;
 
   return (
     <Modal
@@ -43,13 +125,23 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.modalContainer}>
           <Text style={styles.hiveName}>{hive.name}</Text>
-
-          <Image
-            source={{ uri: hive.imageUrl }}
-            style={styles.hiveImage}
-            resizeMethod="resize"
-            resizeMode="cover"
-          />
+          <TouchableWithoutFeedback
+            style={styles.imageContainer}
+            onPress={toggleModalChoices}
+          >
+            {image ? (
+              <Image
+                source={{ uri: image }}
+                style={styles.image}
+                contentFit="cover"
+                placeholder={require("@/assets/images/adaptive-icon.png")}
+              />
+            ) : (
+              <View>
+                <Text style={styles.placeholder}>Adicionar Imagem</Text>
+              </View>
+            )}
+          </TouchableWithoutFeedback>
 
           <TextInput
             style={styles.detailsInput}
@@ -69,6 +161,12 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
           </Text>
         </View>
       </TouchableWithoutFeedback>
+      <ImagePickerModal
+        isVisible={isModalChoicesVisible}
+        onClose={toggleModalChoices}
+        onGalleryPress={pickImage}
+        onCameraPress={openCamera}
+      />
     </Modal>
   );
 };
@@ -99,6 +197,27 @@ const styles = StyleSheet.create({
     borderColor: "orange",
     borderWidth: 1,
     padding: 10,
+  },
+  imageContainer: {
+    width: 250,
+    height: 170,
+    borderColor: "#606060",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  image: {
+    width: 250,
+    height: 170,
+    borderRadius: 10,
+  },
+  placeholder: {
+    color: "#606060",
+    fontSize: 20,
+    fontFamily: "Poppins_400Regular",
   },
 });
 

@@ -5,11 +5,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   GestureResponderEvent,
+  Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Circle from "@/components/CircleBorder";
 import { defaultStyles } from "@/constants/Styles";
 import { Hive } from "@/types/Hive";
+import { Ionicons } from "@expo/vector-icons";
 
 interface HiveInfoBannerProps {
   hive: Hive;
@@ -18,6 +20,7 @@ interface HiveInfoBannerProps {
   onNavigateToHumidity: (event: GestureResponderEvent) => void;
   onNavigateToSound: (event: GestureResponderEvent) => void;
   onNavigateToWeight: (event: GestureResponderEvent) => void;
+  onDeletePress: () => void;
 }
 
 const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
@@ -27,11 +30,30 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
   onNavigateToHumidity,
   onNavigateToSound,
   onNavigateToWeight,
+  onDeletePress,
 }) => {
+  const confirmDeletion = () => {
+    Alert.alert(
+      "Deletar Apiário",
+      "Você tem certeza que deseja deletar essa colmeia?\n\nSerá possível adicionar novamente, mas todos os dados serão perdidos.",
+      [
+        {
+          text: "Cancelar",
+          onPress: () => console.log("Cancelou"),
+          style: "cancel",
+        },
+        { text: "Deletar", onPress: () => onDeletePress() },
+      ]
+    );
+  };
+
   return (
     <View key={hive.id} style={[styles.mainContainer, defaultStyles.shadow]}>
       <View style={styles.textContainer}>
         <Text style={styles.text}>{hive.name}</Text>
+        <TouchableOpacity onPress={confirmDeletion}>
+          <Ionicons name="trash-outline" size={24} color="black" />
+        </TouchableOpacity>
       </View>
       <LinearGradient
         colors={["#FFB300", "#FFC948"]}
@@ -79,7 +101,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
         </TouchableOpacity>
       </LinearGradient>
 
-      <View style={styles.textContainer}>
+      <View style={styles.infoButtonContainer}>
         <TouchableOpacity
           style={[styles.infoButton, defaultStyles.shadow]}
           onPress={onDetailsPress}
@@ -114,7 +136,9 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     width: "100%",
+    flexDirection: "row",
     alignItems: "flex-start",
+    justifyContent: "space-between",
   },
   text: {
     fontFamily: "Poppins_400Regular",
@@ -142,6 +166,9 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginTop: 5,
     fontFamily: "Poppins_900Black",
+  },
+  infoButtonContainer: {
+    width: "100%",
   },
 });
 

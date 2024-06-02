@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import {
+  RefreshControl,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Text,
+} from "react-native";
 import MainHeader from "@/components/MainHeader";
 import { router, useNavigation } from "expo-router";
 import Push from "@/components/Push";
@@ -8,9 +16,9 @@ import { Hive } from "@/types/Hive";
 import { useUser } from "@/app/context/UserContext";
 import HiveInfoBanner from "@/components/HiveInfoBanner";
 import { getHivesByUserEmail } from "@/services/apiService";
-import { set } from "date-fns";
 import { Skeleton } from "moti/skeleton";
 import { StatusBar } from "expo-status-bar";
+import { defaultStyles } from "@/constants/Styles";
 
 const Page: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -19,6 +27,20 @@ const Page: React.FC = () => {
   const [infoModal, setInfoModal] = useState(false);
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
   const [hives, setHives] = useState<Hive[]>([]);
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    if (!user) return;
+    setRefreshing(true);
+    getHivesByUserEmail(user?.email)
+      .then((data) => {
+        setHives(data);
+      })
+      .catch((error) => {
+        console.error("Erro ao obter dados do apiário:", error);
+      })
+      .finally(() => setRefreshing(false));
+  }, []);
 
   const toggleInfoModal = (hive: Hive) => {
     setSelectedHive(hive);
@@ -59,6 +81,10 @@ const Page: React.FC = () => {
 
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
 
+  const handleDeleteHive = (hiveId: string) => {
+    setHives((prevHives) => prevHives.filter((hive) => hive.id !== hiveId));
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -82,9 +108,88 @@ const Page: React.FC = () => {
     );
   }
 
+  if (hives.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <MainHeader title={title} />
+        <ScrollView
+          contentInsetAdjustmentBehavior="always"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={"black"}
+              colors={["black"]}
+            />
+          }
+          style={{
+            width: "85%",
+            alignSelf: "center",
+          }}
+        >
+          <View style={{ height: 20 }} />
+          <View
+            style={{
+              width: "100%",
+              height: 280,
+              alignSelf: "center",
+              backgroundColor: "#fff",
+              borderRadius: 20,
+              padding: 20,
+            }}
+          >
+            <Text
+              style={{
+                textAlign: "center",
+                marginTop: 20,
+                fontSize: 20,
+                fontFamily: "Poppins_700Bold",
+              }}
+            >
+              Você ainda não possui apiários cadastrados.
+            </Text>
+            <Text
+              style={{
+                textAlign: "center",
+                marginTop: 20,
+                fontSize: 16,
+                fontFamily: "Poppins_400Regular",
+              }}
+            >
+              Clique no botão abaixo para adicionar um novo apiário.
+            </Text>
+            <View style={{ height: 20 }} />
+            <TouchableOpacity
+              style={[
+                defaultStyles.button,
+                defaultStyles.shadow,
+                { width: "90%", alignSelf: "center" },
+              ]}
+              onPress={() => {
+                router.push("/(authenticated)/(tabs)/addHive");
+              }}
+            >
+              <Text style={styles.buttonText}>Adicionar apiário</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <ScrollView contentInsetAdjustmentBehavior="always">
+      <ScrollView
+        contentInsetAdjustmentBehavior="always"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={"black"}
+            colors={["black"]}
+          />
+        }
+      >
         <MainHeader title={title} />
         {hives.map((hive) => (
           <HiveInfoBanner
@@ -114,6 +219,9 @@ const Page: React.FC = () => {
                 hive: hive.id,
                 apiaryName: hive.name,
               });
+            }}
+            onDeletePress={() => {
+              handleDeleteHive(hive.id);
             }}
           />
         ))}
@@ -145,6 +253,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFB300",
     marginBottom: -35,
+  },
+  buttonText: {
+    color: "white",
+    textAlign: "center",
+    justifyContent: "center",
+    fontSize: 20,
+    fontFamily: "Poppins_900Black",
   },
 });
 
