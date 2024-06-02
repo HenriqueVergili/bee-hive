@@ -102,6 +102,9 @@ const WeightMonitoring: React.FC = () => {
   useEffect(() => {
     if (hiveData) {
       console.log("hiveData:", hiveData);
+      hiveData.generalInfo = `Aqui você poderá verificar a quantidade de mel produzido pela colmeia.\n\nA última medição foi de ${
+        hiveData[hiveData.length - 1].weight
+      }kg.`;
       setContent(hiveData.generalInfo);
     }
   }, [hiveData]);
@@ -158,24 +161,6 @@ const WeightMonitoring: React.FC = () => {
               style={[styles.text, title === "Geral" && styles.active]}
             >
               <Text style={styles.tabText}>Geral</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                setTitle("Alertas");
-              }}
-              style={[styles.text, title === "Alertas" && styles.active]}
-            >
-              <Text style={styles.tabText}>Alertas</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                setTitle("Conselhos");
-              }}
-              style={[styles.text, title === "Conselhos" && styles.active]}
-            >
-              <Text style={styles.tabText}>Conselhos</Text>
             </TouchableOpacity>
           </View>
 
@@ -252,26 +237,6 @@ const WeightMonitoring: React.FC = () => {
             ]}
           >
             <Text style={styles.tabText}>Geral</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={onPressContent2}
-            style={[
-              styles.text,
-              defaultStyles.shadow,
-              title === "Alertas" && styles.active,
-            ]}
-          >
-            <Text style={styles.tabText}>Alertas</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={onPressContent3}
-            style={[
-              styles.text,
-              defaultStyles.shadow,
-              title === "Conselhos" && styles.active,
-            ]}
-          >
-            <Text style={styles.tabText}>Conselhos</Text>
           </TouchableOpacity>
         </View>
         <View style={[styles.mainContainer, defaultStyles.shadow]}>

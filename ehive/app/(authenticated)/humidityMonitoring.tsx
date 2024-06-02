@@ -68,7 +68,7 @@ const HumidityMonitoring: React.FC = () => {
       let shouldSetLoading = true;
 
       try {
-        const response = await getHiveDetailsByID(hive as string, 5);
+        const response = await getHiveDetailsByID(hive as string, 50);
         setHiveData(response.reverse());
         console.log("dados para o graficos", response);
 
@@ -98,9 +98,36 @@ const HumidityMonitoring: React.FC = () => {
     fetchHiveData();
   }, [hive]);
 
+  const averageHumidity = () => {
+    if (hiveData) {
+      let sum = 0;
+      hiveData.forEach((element) => {
+        sum += element.humidity;
+      });
+      return sum / hiveData.length;
+    }
+  };
+
   useEffect(() => {
     if (hiveData) {
       console.log("hiveData:", hiveData);
+      hiveData.generalInfo = `Manter a umidade no nível correto ajuda a prevenir doenças, evita o crescimento de fungos e contribui para um ambiente propício ao desenvolvimento das abelhas. Ajuste a ventilação e a localização das colmeias conforme necessário para manter a umidade equilibrada, assegurando colmeias saudáveis e produtivas.\n\nA umidade média da colmeia é de ${averageHumidity()?.toFixed(
+        2
+      )}%`;
+      hiveData.alerts = `Certifique-se de monitorar as condições do seu apiário! Na última semana, registramos ${
+        hiveData.filter((data) => data.humidity > 70).length
+      } alertas indicando níveis de umidade acima de 70%. Essas condições podem impactar negativamente a saúde das abelhas e a qualidade do mel.\n\nMantenha a umidade sob controle, idealmente entre 50% e 60%, para garantir um ambiente saudável para suas colmeias e preservar a produção de mel de alta qualidade.`;
+      if (averageHumidity() > 70) {
+        hiveData.advice = `Níveis de umidade elevados acima de 70% foram detectados. Para proteger seu enxame, recomendamos:
+        · Assegure ventilação adequada na colmeia.
+        · Utilize materiais desumidificantes dentro da colmeia.
+        · Mantenha a área ao redor da colmeia seca e bem drenada.
+        ·Monitore as condições regularmente e ajuste conforme necessário.
+              `;
+      } else {
+        hiveData.advice = `Parabéns! Seu apiário está com níveis de umidade saudáveis. Continue monitorando as condições e ajustando conforme
+        necessário para manter um ambiente propício ao desenvolvimento das abelhas e à produção de mel de alta qualidade.`;
+      }
       setContent(hiveData.generalInfo);
     }
   }, [hiveData]);

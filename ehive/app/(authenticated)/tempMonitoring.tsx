@@ -102,9 +102,38 @@ const TempMonitoring: React.FC = () => {
     fetchHiveData();
   }, [hive]);
 
+  const averageTemp = () => {
+    if (!hiveData) {
+      return 0;
+    }
+
+    let sum = 0;
+
+    for (const data of hiveData) {
+      sum += data.temperature;
+    }
+
+    return (sum / hiveData.length).toFixed(2);
+  };
+
   useEffect(() => {
     if (hiveData) {
+      hiveData.generalInfo = `A temperatura certa é essencial para a sua colmeia. Veja como cada apiário está performando e faça ajustes para maximizar o bem-estar das abelhas e a produção de mel.\n\nA temperatura média da colmeia é de ${averageTemp()}°C.`;
       setContent(hiveData.generalInfo);
+      if (averageTemp() > 35) {
+        hiveData.alerts = `A temperatura da colmeia está acima do esperado. Verifique se as abelhas estão bem e se a colmeia está bem ventilada.`;
+      } else if (averageTemp() < 10) {
+        hiveData.alerts = `A temperatura da colmeia está abaixo do esperado. Verifique se as abelhas estão bem e se a colmeia está bem protegida do frio.`;
+      } else {
+        hiveData.alerts = `A temperatura da colmeia está dentro do esperado. Continue monitorando para garantir que as abelhas estejam saudáveis e produtivas.`;
+      }
+
+      hiveData.advice = `Para manter a temperatura da colmeia estável, recomendamos:\n
+· Assegure ventilação adequada na colmeia.
+· Proporcione sombra nas horas de pico de calor.
+· Disponibilize água fresca constantemente.
+· Monitore as condições regularmente.
+      `;
     }
   }, [hiveData]);
 
