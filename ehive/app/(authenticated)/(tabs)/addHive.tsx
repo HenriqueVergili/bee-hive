@@ -103,7 +103,7 @@ const Page = () => {
       return;
     }
     try {
-      console.log("Adicionando apiário");
+      console.log("Adicionando colmeia");
       console.log("ID:", id);
       console.log("Nome:", name);
       console.log("Tipo de abelha:", value);
@@ -140,18 +140,16 @@ const Page = () => {
             }
           }
 
-          console.log("data", data);
-
-          Alert.alert("Sucesso", "Apiário adicionado com sucesso");
+          Alert.alert("Sucesso", "Colmeia adicionada com sucesso");
         })
         .catch((error) => {
-          Alert.alert("Erro", `Erro ao adicionar apiário: ${error}`);
+          Alert.alert("Erro", `Erro ao adicionar colmeia: ${error}`);
         })
         .finally(() => {
           setLoading(false);
         });
     } catch (error) {
-      Alert.alert("Erro", `Erro ao adicionar apiário: ${error}`);
+      Alert.alert("Erro", `Erro ao adicionar colmeia: ${error}`);
     } finally {
       setLoading(false);
     }
@@ -181,7 +179,7 @@ const Page = () => {
   return (
     <TouchableWithoutFeedback onPress={dismissKeyboard}>
       <SafeAreaView style={styles.container}>
-        <MainHeader title="Adicionar Apiário" />
+        <MainHeader title="Adicionar Colmeia" />
         {initialLoading ? (
           <View style={styles.mainContainer}>
             <View style={styles.idContainer}>

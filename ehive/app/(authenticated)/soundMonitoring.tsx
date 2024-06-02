@@ -101,19 +101,19 @@ const SoundMonitoring: React.FC = () => {
 
   useEffect(() => {
     if (hiveData) {
-      hiveData.generalInfo = `As abelhas são sensíveis a ruídos altos, que podem causar estresse e afetar seu comportamento natural. Ajuste as atividades ao redor do apiário e minimize ruídos excessivos para garantir um ambiente tranquilo para as abelhas.\n\nA média de decibéis da colmeia é de ${averageSound()}dB.`;
+      hiveData.generalInfo = `As abelhas são sensíveis a ruídos altos, que podem causar estresse e afetar seu comportamento natural. Ajuste as atividades ao redor da colmeia e minimize ruídos excessivos para garantir um ambiente tranquilo para as abelhas.\n\nA média de decibéis da colmeia é de ${averageSound()}dB.`;
       setContent(hiveData.generalInfo);
 
       if (averageSound() > 30) {
-        hiveData.alerts = `O som na colmeia está acima do normal, com uma média de ${averageSound()}dB. Isso pode indicar que as abelhas estão estressadas ou que o apiário está localizado em uma área barulhenta. Verifique as condições do apiário e ajuste conforme necessário.`;
+        hiveData.alerts = `O som na colmeia está acima do normal, com uma média de ${averageSound()}dB. Isso pode indicar que as abelhas estão estressadas ou que a colmeia está localizada em uma área barulhenta. Verifique as condições da colmeia e ajuste conforme necessário.`;
       } else {
         hiveData.alerts = `O som na colmeia está dentro da faixa normal, com uma média de ${averageSound()}dB. Continue monitorando as condições para garantir que as abelhas estejam saudáveis e felizes.`;
       }
 
       hiveData.advice = `Para proteger seu enxame, recomendamos:\n
-·  Assegure que o apiário esteja longe de fontes de ruído alto, como estradas movimentadas ou áreas industriais.
+·  Assegure que a colmeia esteja longe de fontes de ruído alto, como estradas movimentadas ou áreas industriais.
 · Utilize barreiras naturais, como arbustos ou árvores, para abafar o som ao redor da colmeia.
-· Evite realizar atividades ruidosas perto do apiário, especialmente durante a noite.
+· Evite realizar atividades ruidosas perto da colmeia, especialmente durante a noite.
 · Monitore as condições regularmente e ajuste conforme necessário.`;
     }
   }, [hiveData]);

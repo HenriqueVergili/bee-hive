@@ -35,7 +35,7 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
         animationOut={"zoomOut"}
       >
         <View style={styles.modalContainer}>
-          <Text style={styles.title}>Nenhum apiário registrado</Text>
+          <Text style={styles.title}>Nenhuma colmeia registrada</Text>
           <TouchableOpacity style={styles.button} onPress={onClose}>
             <Text style={styles.buttonText}>Fechar</Text>
           </TouchableOpacity>
@@ -64,7 +64,7 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
 
   const shareInfo = () => {
     Share.share({
-      message: `Estou usando o APP E-Hive, e tenho ${hives.length} apiários. Dentre eles, o com maior número de mel é o ${maxWeightHive.name} com ${maxWeightHive.weight}kg, a temperatura média é de ${averageTemperature} °C, a umidade média é de ${averageHumidity} % e o som ambiente médio é de ${averageSound} dB. Baixe o APP E-Hive e comece a monitorar suas colmeias!`,
+      message: `Estou usando o APP E-Hive, e tenho ${hives.length} colmeias. Dentre elas, a com maior número de mel é a ${maxWeightHive.name} com ${maxWeightHive.weight}kg, a temperatura média é de ${averageTemperature} °C, a umidade média é de ${averageHumidity} % e o som ambiente médio é de ${averageSound} dB. Baixe o APP E-Hive e comece a monitorar suas colmeias!`,
     });
   };
 
@@ -77,33 +77,63 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
     >
       <View style={styles.modalContainer}>
         <Text style={styles.title}>
-          Olá produtor!{"\n"}Você possui {hives.length} apiários.
+          Olá produtor!{"\n"}Você possui {hives.length} colmeias.
         </Text>
-        <Text style={{ fontFamily: "Poppins_400Regular" }}>
-          Seu apiário é o local onde você mantém suas colmeias. Dentre eles, o
-          com maior número de mel é o
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            textAlign: "left",
+            width: "80%",
+          }}
+        >
+          A com maior número de mel é a
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             {" "}
             {maxWeightHive.name} com {maxWeightHive.weight}kg
           </Text>
           .
         </Text>
-        <Text style={{ fontFamily: "Poppins_400Regular", marginTop: 10 }}>
-          Informações adicionais sobre seus apiários:
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            marginTop: 10,
+            textAlign: "left",
+            width: "80%",
+          }}
+        >
+          Informações adicionais sobre suas colmeias:
         </Text>
-        <Text style={{ fontFamily: "Poppins_400Regular" }}>
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            textAlign: "left",
+            width: "80%",
+          }}
+        >
           Temperatura média:{" "}
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             {averageTemperature} °C
           </Text>
         </Text>
-        <Text style={{ fontFamily: "Poppins_400Regular" }}>
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            textAlign: "left",
+            width: "80%",
+          }}
+        >
           Umidade média:{" "}
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             {averageHumidity} %
           </Text>
         </Text>
-        <Text style={{ fontFamily: "Poppins_400Regular" }}>
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            textAlign: "left",
+            width: "80%",
+          }}
+        >
           Som ambiente médio:{" "}
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             {averageSound} dB
@@ -123,6 +153,8 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 10,
     alignItems: "center",
+    width: "90%",
+    alignSelf: "center",
   },
   title: {
     fontSize: 18,

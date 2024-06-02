@@ -118,7 +118,7 @@ const TempMonitoring: React.FC = () => {
 
   useEffect(() => {
     if (hiveData) {
-      hiveData.generalInfo = `A temperatura certa é essencial para a sua colmeia. Veja como cada apiário está performando e faça ajustes para maximizar o bem-estar das abelhas e a produção de mel.\n\nA temperatura média da colmeia é de ${averageTemp()}°C.`;
+      hiveData.generalInfo = `A temperatura certa é essencial para a sua colmeia. Veja como cada colmeia está performando e faça ajustes para maximizar o bem-estar das abelhas e a produção de mel.\n\nA temperatura média da colmeia é de ${averageTemp()}°C.`;
       setContent(hiveData.generalInfo);
       if (averageTemp() > 35) {
         hiveData.alerts = `A temperatura da colmeia está acima do esperado. Verifique se as abelhas estão bem e se a colmeia está bem ventilada.`;

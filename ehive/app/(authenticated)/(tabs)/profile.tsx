@@ -20,13 +20,30 @@ import ModalApiaries from "@/components/ModalApiaries";
 import ModalBees from "@/components/ModalBees";
 import { Ionicons } from "@expo/vector-icons";
 
+interface Bee {
+  id: string;
+  name: string;
+  code: string;
+  imageUrl: string;
+  details: string;
+  temperature: string;
+  humidity: string;
+  sound: string;
+  weight: string;
+  beeSpecies: string;
+  baselineHumidity: string;
+  baselineTemperature: string;
+  baselineSound: string;
+  baselineWeight: string;
+}
+
 const Page = () => {
   const { onLogout } = useAuth();
   const [isModalApiaries, setModalApiaries] = useState(false);
   const [isModalBees, setModalBees] = useState(false);
   const { user } = useUser();
   const [hives, setHives] = useState(null);
-  const [bees, setBees] = useState(0);
+  const [bees, setBees] = useState<Bee[]>([]);
   const [hivesQuantity, setHivesQuantity] = useState(0);
   const [beesQuantity, setBeesQuantity] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -48,7 +65,7 @@ const Page = () => {
       setHivesQuantity(data.length);
       setBeesQuantity(countUniqueBeeSpeciesTotal(data));
     } catch (error) {
-      console.error("Erro ao obter dados do apiário:", error);
+      console.error("Erro ao obter dados do colmeia:", error);
     } finally {
       setLoading(false);
     }
@@ -134,7 +151,7 @@ const Page = () => {
         ) : hivesQuantity === 0 ? (
           <>
             <View style={[styles.firstBanner]}>
-              <Text style={styles.bannerText}>Não há apiários registrados</Text>
+              <Text style={styles.bannerText}>Não há colmeias registradas</Text>
             </View>
             <View style={[styles.secondBanner]}>
               <Text style={styles.bannerText}>Não há espécies de abelhas</Text>
@@ -147,7 +164,7 @@ const Page = () => {
               onPress={toggleModalApiaries}
             >
               <Text style={styles.bannerText}>
-                {hivesQuantity} Apiários registrados
+                {hivesQuantity} Colmeias registradas
               </Text>
             </TouchableOpacity>
 

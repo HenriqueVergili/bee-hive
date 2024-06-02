@@ -36,7 +36,7 @@ const Page: React.FC = () => {
       const data = await getHivesByUserEmail(user.email);
       setHives(data);
     } catch (error) {
-      console.error("Erro ao obter dados do apiário:", error);
+      console.error("Erro ao obter dados da colmeia:", error);
     }
   };
 
@@ -148,7 +148,7 @@ const Page: React.FC = () => {
                 fontFamily: "Poppins_700Bold",
               }}
             >
-              Você ainda não possui apiários cadastrados.
+              Você ainda não possui colmeias cadastradas.
             </Text>
             <Text
               style={{
@@ -158,7 +158,7 @@ const Page: React.FC = () => {
                 fontFamily: "Poppins_400Regular",
               }}
             >
-              Clique no botão abaixo para adicionar um novo apiário.
+              Clique no botão abaixo para adicionar uma nova colmeia.
             </Text>
             <View style={{ height: 20 }} />
             <TouchableOpacity
@@ -171,7 +171,7 @@ const Page: React.FC = () => {
                 router.push("/(authenticated)/(tabs)/addHive");
               }}
             >
-              <Text style={styles.buttonText}>Adicionar apiário</Text>
+              <Text style={styles.buttonText}>Adicionar colmeia</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

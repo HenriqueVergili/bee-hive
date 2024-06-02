@@ -53,7 +53,7 @@ const ModalBees: React.FC<ModalProps> = ({
 
   const shareInfo = () => {
     Share.share({
-      message: `Eu possuo ${beesQuantity} espécie de abelhas nos meus apiários! 🐝`,
+      message: `Eu possuo ${beesQuantity} espécie de abelhas nas minhas colmeias! 🐝`,
     });
   };
 
@@ -82,15 +82,29 @@ const ModalBees: React.FC<ModalProps> = ({
     >
       <View style={styles.modalContainer}>
         <Text style={styles.title}>Olá produtor!</Text>
-        <Text style={{ fontFamily: "Poppins_400Regular", marginTop: 10 }}>
+        <Text
+          style={{
+            fontFamily: "Poppins_400Regular",
+            marginTop: 10,
+            textAlign: "left",
+            width: "75%",
+          }}
+        >
           Informações sobre suas abelhas:
         </Text>
         {Object.keys(speciesCount).map((species) => (
-          <Text key={species} style={{ fontFamily: "Poppins_400Regular" }}>
+          <Text
+            key={species}
+            style={{
+              fontFamily: "Poppins_400Regular",
+              textAlign: "left",
+              width: "75%",
+            }}
+          >
             Espécie:{" "}
             <Text style={{ fontFamily: "Poppins_700Bold" }}>{species}</Text> -{" "}
             <Text style={{ fontFamily: "Poppins_700Bold" }}>
-              {speciesCount[species]} apiários
+              {speciesCount[species]} colmeias
             </Text>
           </Text>
         ))}

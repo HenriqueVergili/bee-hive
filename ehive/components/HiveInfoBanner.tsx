@@ -34,7 +34,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
 }) => {
   const confirmDeletion = () => {
     Alert.alert(
-      "Deletar Apiário",
+      "Deletar Colmeia",
       "Você tem certeza que deseja deletar essa colmeia?\n\nSerá possível adicionar novamente, mas todos os dados serão perdidos.",
       [
         {

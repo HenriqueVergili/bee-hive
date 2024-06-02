@@ -29,7 +29,7 @@ const Monitoring = () => {
           Nossa interface intuitiva permite que você visualize rapidamente as
           condições essenciais de cada colmeia. Com dados visuais claros e
           atualizados, você tem o controle necessário para garantir o bem-estar
-          das abelhas e a produtividade do seu apiário.
+          das abelhas e a produtividade da sua colmeia.
         </Text>
 
         <Link
