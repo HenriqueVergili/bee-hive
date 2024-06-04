@@ -26,7 +26,6 @@ const Page = () => {
   const [loading, setLoading] = React.useState(false);
   const { email, name } = route.params as { email: string; name: string };
   const { onRegister } = useAuth();
-  console.log("passou", email, name);
   const [assets] = useAssets([require("@/assets/logos/default.png")]);
   const [senha1, setSenha1] = React.useState("");
   const [senha2, setSenha2] = React.useState("");
@@ -56,7 +55,7 @@ const Page = () => {
       setLoading(true);
       const response = await onRegister(email, name, senha1);
       setLoading(false);
-      if (response === 200) {
+      if (response === 201) {
         router.push("/login");
       } else {
         Alert.alert("Erro", response);

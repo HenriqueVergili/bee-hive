@@ -143,7 +143,12 @@ const Page = () => {
                 source={require("@/assets/logos/default.png")}
                 style={[
                   styles.avatarImage,
-                  { borderRadius: 50, borderWidth: 1 },
+                  {
+                    borderRadius: 50,
+                    borderWidth: 1,
+                    tintColor: "#777",
+                    borderColor: "#777",
+                  },
                 ]}
               />
             ) : (

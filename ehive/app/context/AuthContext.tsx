@@ -70,22 +70,36 @@ export const AuthProvider = ({ children }: any) => {
 
   const register = async (email: string, name: string, password: string) => {
     try {
+      console.log(
+        "Register request",
+        "email" + email,
+        "name" + name,
+        "password" + password
+      );
       const response = await axios.post(
         `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-sign-up-user`,
         {
           email,
           name,
           password,
+          expoToken: "",
         }
       );
 
       if (response.status !== 201) {
-        return { error: true, msg: response.data.message };
+        return {
+          error: true,
+          msg: response.data.message,
+        };
       }
       return response.status;
     } catch (error) {
       console.error("Error register", error);
-      return { error: true, msg: (error as any).response.data.message };
+      return {
+        error: true,
+        msg: (error as any).response.data.message,
+        issues: (error as any).response.data.issues,
+      };
     }
   };
 
