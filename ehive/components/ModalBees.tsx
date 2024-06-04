@@ -1,5 +1,5 @@
 // ModalBees.tsx
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Share } from "react-native";
 import Modal from "react-native-modal";
 
@@ -33,7 +33,11 @@ const ModalBees: React.FC<ModalProps> = ({
   bees,
   beesQuantity,
 }) => {
-  if (!bees || bees.length === 0) {
+  if (
+    !bees ||
+    bees.length === 0 ||
+    bees.message?.includes("Verifique e tente novamente")
+  ) {
     return (
       <Modal
         isVisible={isVisible}
@@ -57,21 +61,32 @@ const ModalBees: React.FC<ModalProps> = ({
     });
   };
 
-  // Contando as espécies de abelhas
-  const speciesCount = bees.reduce((acc: { [key: string]: number }, bee) => {
-    acc[bee.beeSpecies] = (acc[bee.beeSpecies] || 0) + 1;
-    return acc;
-  }, {});
+  let speciesCount: { [key: string]: number } = {};
+  let speciesWeight: { [key: string]: number } = {};
+  let maxWeightSpecies: string = "";
+  useEffect(() => {
+    if (
+      bees.length === 0 ||
+      bees.message?.includes("Verifique e tente novamente")
+    ) {
+      // Contando as espécies de abelhas
+      speciesCount = bees.reduce((acc: { [key: string]: number }, bee) => {
+        acc[bee.beeSpecies] = (acc[bee.beeSpecies] || 0) + 1;
+        return acc;
+      }, {});
 
-  // Calculando a espécie que mais produz mel
-  const speciesWeight = bees.reduce((acc: { [key: string]: number }, bee) => {
-    acc[bee.beeSpecies] = (acc[bee.beeSpecies] || 0) + parseFloat(bee.weight);
-    return acc;
-  }, {});
+      // Calculando a espécie que mais produz mel
+      speciesWeight = bees.reduce((acc: { [key: string]: number }, bee) => {
+        acc[bee.beeSpecies] =
+          (acc[bee.beeSpecies] || 0) + parseFloat(bee.weight);
+        return acc;
+      }, {});
 
-  const maxWeightSpecies = Object.keys(speciesWeight).reduce((a, b) =>
-    speciesWeight[a] > speciesWeight[b] ? a : b
-  );
+      maxWeightSpecies = Object.keys(speciesWeight).reduce((a, b) =>
+        speciesWeight[a] > speciesWeight[b] ? a : b
+      );
+    }
+  }, [bees]);
 
   return (
     <Modal

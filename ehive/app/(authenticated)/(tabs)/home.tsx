@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
   Text,
+  Alert,
 } from "react-native";
 import MainHeader from "@/components/MainHeader";
 import { router, useNavigation } from "expo-router";
@@ -15,7 +16,11 @@ import ModalHiveInfo from "@/components/ModalHiveInfo";
 import { Hive } from "@/types/Hive";
 import { useUser } from "@/app/context/UserContext";
 import HiveInfoBanner from "@/components/HiveInfoBanner";
-import { getHivesByUserEmail } from "@/services/apiService";
+import {
+  deleteHiveByID,
+  getHivesByUserEmail,
+  updateDetails,
+} from "@/services/apiService";
 import { Skeleton } from "moti/skeleton";
 import { StatusBar } from "expo-status-bar";
 import { defaultStyles } from "@/constants/Styles";
@@ -28,13 +33,22 @@ const Page: React.FC = () => {
   const [selectedHive, setSelectedHive] = useState<Hive | null>(null);
   const [hives, setHives] = useState<Hive[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [deletedHiveIds, setDeletedHiveIds] = useState<string[]>([]);
   const POLL_INTERVAL = 5000; // Poll every 5 seconds
 
   const fetchHives = async () => {
     if (!user) return;
     try {
       const data = await getHivesByUserEmail(user.email);
-      setHives(data);
+      if (data.message?.includes("Verifique e tente novamente")) {
+        setHives([]);
+        return;
+      }
+      // Filtra colmeias deletadas
+      const filteredHives = data.filter(
+        (hive: { id: string }) => !deletedHiveIds.includes(hive.id)
+      );
+      setHives(filteredHives);
     } catch (error) {
       console.error("Erro ao obter dados da colmeia:", error);
     }
@@ -51,7 +65,7 @@ const Page: React.FC = () => {
     setInfoModal(!infoModal);
   };
 
-  const handleModalClose = (updatedHive: Hive) => {
+  const handleModalClose = async (updatedHive: Hive) => {
     setInfoModal(false);
     setSelectedHive(null);
 
@@ -60,11 +74,13 @@ const Page: React.FC = () => {
     );
     setHives(updatedHives);
 
-    // TODO: mandar o request para o backend para update o details
-    console.log(
-      "[TODO] Patch para atualizar o campo details da hive no backend",
-      updatedHives
-    );
+    await updateDetails(
+      updatedHive.id,
+      updatedHive.name,
+      updatedHive.details
+    ).catch((error) => {
+      Alert.alert("Erro ao atualizar detalhes da colmeia:", error);
+    });
   };
 
   useEffect(() => {
@@ -83,8 +99,19 @@ const Page: React.FC = () => {
 
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
 
-  const handleDeleteHive = (hiveId: string) => {
-    setHives((prevHives) => prevHives.filter((hive) => hive.id !== hiveId));
+  const handleDeleteHive = async (hiveId: string) => {
+    // Adiciona o ID da colmeia à lista de deletadas
+    setDeletedHiveIds((prevIds) => [...prevIds, hiveId]);
+    // Chama a API para deletar a colmeia
+    try {
+      await deleteHiveByID(hiveId);
+      setHives((prevHives) => prevHives.filter((hive) => hive.id !== hiveId));
+      console.log(`Colmeia com ID ${hiveId} deletada com sucesso`);
+    } catch (error) {
+      console.error(`Erro ao deletar a colmeia com ID ${hiveId}:`, error);
+      // Se ocorrer um erro, remove o ID da lista de deletadas
+      setDeletedHiveIds((prevIds) => prevIds.filter((id) => id !== hiveId));
+    }
   };
 
   if (loading) {
@@ -230,7 +257,7 @@ const Page: React.FC = () => {
 
         <View style={{ height: 55 }} />
       </ScrollView>
-      <Push />
+      <Push email={user?.email} />
       {selectedHive && (
         <ModalHiveInfo
           isVisible={infoModal}

@@ -23,6 +23,7 @@ import { Skeleton } from "moti/skeleton";
 import { setUserHive } from "@/services/apiService";
 import { useUser } from "@/app/context/UserContext";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 
 const Page = () => {
   const [loading, setLoading] = useState(false);
@@ -121,7 +122,7 @@ const Page = () => {
 
             try {
               const response = await fetch(
-                `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-hive/${data.id}`,
+                `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-add-image-to-hive/${data.id}`,
                 {
                   method: "POST",
                   body: formData,
@@ -141,6 +142,11 @@ const Page = () => {
           }
 
           Alert.alert("Sucesso", "Colmeia adicionada com sucesso");
+          setId("");
+          setName("");
+          setValue(null);
+          setImage(null);
+          router.push("/(authenticated)/(tabs)/home");
         })
         .catch((error) => {
           Alert.alert("Erro", `Erro ao adicionar colmeia: ${error}`);
@@ -159,7 +165,7 @@ const Page = () => {
     const fetchBeeSpecies = async () => {
       try {
         const response = await fetch(
-          `${process.env.EXPO_PUBLIC_API_URL}/hive-get-bee-species`
+          `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-bee-species`
         );
         const data = await response.json();
         const formattedData = data.map((item: any) => ({
@@ -169,7 +175,7 @@ const Page = () => {
         setItems(formattedData);
         setInitialLoading(false);
       } catch (error) {
-        Alert.alert("Erro", "Erro ao carregar espécies de abelhas");
+        Alert.alert("Erro", "Erro ao carregar espécies de abelhas" + error);
       }
     };
 

@@ -60,6 +60,11 @@ const Page = () => {
     if (!user) return;
     try {
       const data = await getHivesByUserEmail(user.email);
+      console.log(data);
+      if (data.message?.includes("Verifique e tente novamente")) {
+        setHivesQuantity(0);
+        return;
+      }
       setHives(data);
       setBees(data);
       setHivesQuantity(data.length);
@@ -86,6 +91,7 @@ const Page = () => {
 
   useEffect(() => {
     getHivesAndBeesCount();
+    console.log("HIVES", user);
   }, [user]);
 
   const toggleModalApiaries = () => {
@@ -114,6 +120,10 @@ const Page = () => {
               <View style={{ marginTop: 10 }}>
                 <Skeleton height={20} width={"90%"} colorMode="light" />
               </View>
+            ) : user?.description === null || user?.description === "" ? (
+              <Text style={styles.textDescription}>
+                Ainda não adicionou uma descrição
+              </Text>
             ) : (
               <Text style={styles.textDescription}>{user?.description}</Text>
             )}
@@ -126,15 +136,23 @@ const Page = () => {
                 colorMode="light"
                 radius="round"
               />
-            ) : user?.imageUrl === "" || user?.imageUrl === undefined ? (
+            ) : user?.imageUrl === "" ||
+              user?.imageUrl === undefined ||
+              user?.imageUrl === null ? (
               <Image
-                source={require("@/assets/images/default-avatar.jpg")}
-                style={styles.avatarImage}
+                source={require("@/assets/logos/default.png")}
+                style={[
+                  styles.avatarImage,
+                  { borderRadius: 50, borderWidth: 1 },
+                ]}
               />
             ) : (
               <Image
                 source={{ uri: user?.imageUrl }}
                 style={styles.avatarImage}
+                placeholder={{
+                  uri: require("@/assets/logos/default.png"),
+                }}
               />
             )}
           </View>

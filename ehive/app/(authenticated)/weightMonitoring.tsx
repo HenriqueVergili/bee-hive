@@ -190,11 +190,15 @@ const WeightMonitoring: React.FC = () => {
   }
 
   if (!hiveData) {
-    Alert.alert("Erro", "Não foi possível carregar os dados da colmeia", [
-      {
-        text: "OK",
-      },
-    ]);
+    Alert.alert(
+      "Aguarde um momento",
+      "Não foi possível carregar os dados da colmeia",
+      [
+        {
+          text: "OK",
+        },
+      ]
+    );
 
     navigation.goBack();
     return;

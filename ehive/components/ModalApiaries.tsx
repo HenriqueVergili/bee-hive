@@ -1,5 +1,5 @@
 // ModalApiaries.tsx
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Share } from "react-native";
 import Modal from "react-native-modal";
 
@@ -26,7 +26,12 @@ interface ModalProps {
 }
 
 const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
-  if (!hives || hives.length === 0) {
+  if (
+    !hives ||
+    hives.length === 0 ||
+    hives.message?.includes("Verifique e tente novamente")
+  ) {
+    console.log("CAIU AUQI");
     return (
       <Modal
         isVisible={isVisible}
@@ -44,23 +49,36 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
     );
   }
 
-  const maxWeightHive = hives.reduce(
-    (maxHive, hive) =>
-      parseFloat(hive.weight) > parseFloat(maxHive.weight) ? hive : maxHive,
-    hives[0]
-  );
+  let maxWeightHive = hives[0];
+  let averageTemperature = 0;
+  let averageHumidity = 0;
+  let averageSound = 0;
 
-  const calculateAverage = (key: keyof Hive) => {
-    const total = hives.reduce((sum, hive) => {
-      const value = parseFloat(hive[key]);
-      return !isNaN(value) ? sum + value : sum;
-    }, 0);
-    return total / hives.length;
-  };
+  useEffect(() => {
+    if (
+      !hives ||
+      hives.length === 0 ||
+      hives.message?.includes("Verifique e tente novamente")
+    ) {
+      maxWeightHive = hives.reduce(
+        (maxHive, hive) =>
+          parseFloat(hive.weight) > parseFloat(maxHive.weight) ? hive : maxHive,
+        hives[0]
+      );
 
-  const averageTemperature = calculateAverage("temperature").toFixed(2);
-  const averageHumidity = calculateAverage("humidity").toFixed(2);
-  const averageSound = calculateAverage("sound").toFixed(2);
+      const calculateAverage = (key: keyof Hive) => {
+        const total = hives.reduce((sum, hive) => {
+          const value = parseFloat(hive[key]);
+          return !isNaN(value) ? sum + value : sum;
+        }, 0);
+        return total / hives.length;
+      };
+
+      const averageTemperature = calculateAverage("temperature").toFixed(2);
+      const averageHumidity = calculateAverage("humidity").toFixed(2);
+      const averageSound = calculateAverage("sound").toFixed(2);
+    }
+  }, [hives]);
 
   const shareInfo = () => {
     Share.share({
@@ -89,7 +107,11 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
           A com maior número de mel é a
           <Text style={{ fontFamily: "Poppins_700Bold" }}>
             {" "}
-            {maxWeightHive.name} com {maxWeightHive.weight}kg
+            {maxWeightHive.name}
+          </Text>
+          <Text style={{ fontFamily: "Poppins_400Regular" }}>
+            {" "}
+            com {maxWeightHive.weight}kg
           </Text>
           .
         </Text>

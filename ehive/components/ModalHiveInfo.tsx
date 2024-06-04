@@ -51,7 +51,7 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
 
     try {
       const response = await fetch(
-        `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-hive/${hive.id}`,
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-add-image-to-hive/${hive.id}`,
         {
           method: "POST",
           body: formData,

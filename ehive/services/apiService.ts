@@ -33,6 +33,7 @@ async function updateUserProfile(
   avatar: string
 ): Promise<any> {
   try {
+    console.log("avatarrrr", avatar);
     if (avatar !== "") {
       console.log("Enviando imagem de perfil");
       const formData = new FormData();
@@ -44,7 +45,7 @@ async function updateUserProfile(
 
       try {
         const response = await fetch(
-          `${process.env.EXPO_PUBLIC_API_URL}/hive-add-image-to-user/${email}`,
+          `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-add-image-to-user/${email}`,
           {
             method: "POST",
             body: formData,
@@ -128,10 +129,81 @@ async function getHiveDetailsByID(
   }
 }
 
+async function deleteHiveByID(hiveId: string): Promise<any> {
+  try {
+    console.log("Deletando colmeia com IDapi service", hiveId);
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-delete-hive-by-id/${hiveId}`,
+      {
+        method: "DELETE",
+      }
+    );
+    const data = await response.json();
+    console.log("responseDELETE", data);
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
+async function updateDetails(
+  hiveId: string,
+  name: string,
+  details: string
+): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-hive-by-id/${hiveId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, details }),
+      }
+    );
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
+async function updateExpoTokenByEmail(
+  email: string,
+  expoToken: string
+): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-update-user-expo-token-by-email/${email}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ expoToken }),
+      }
+    );
+
+    const data = await response.json();
+    console.log("response", data);
+    return data;
+  } catch (error) {
+    console.error("Erro ao obter dados do servidor:", error);
+    throw error;
+  }
+}
+
 export {
   getHivesByUserEmail,
   getUserByEmail,
   updateUserProfile,
   setUserHive,
   getHiveDetailsByID,
+  deleteHiveByID,
+  updateDetails,
+  updateExpoTokenByEmail,
 };

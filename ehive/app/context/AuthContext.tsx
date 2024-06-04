@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }: any) => {
   const register = async (email: string, name: string, password: string) => {
     try {
       const response = await axios.post(
-        `${process.env.EXPO_PUBLIC_API_URL}/hive-sign-up-user`,
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-sign-up-user`,
         {
           email,
           name,
@@ -94,7 +94,7 @@ export const AuthProvider = ({ children }: any) => {
       console.log("Login request", email, password);
       console.log("API URL", process.env.EXPO_PUBLIC_API_URL);
       const response = await axios.post(
-        `${process.env.EXPO_PUBLIC_API_URL}/hive-login-user`,
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-login-user`,
         {
           email,
           password,

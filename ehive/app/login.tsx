@@ -20,6 +20,7 @@ import { defaultStyles } from "@/constants/Styles";
 import PasswordInput from "@/components/PasswordInput";
 import { useAuth } from "./context/AuthContext";
 import { useUser } from "./context/UserContext";
+import { StatusBar } from "expo-status-bar";
 
 const Page = () => {
   const { onLogin } = useAuth();
@@ -173,6 +174,14 @@ const Page = () => {
           </View>
         </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
+      <StatusBar
+        style="dark"
+        backgroundColor={"transparent"}
+        translucent={true}
+        animated={true}
+        hideTransitionAnimation={"fade"}
+        networkActivityIndicatorVisible={false}
+      />
     </SafeAreaView>
   );
 };

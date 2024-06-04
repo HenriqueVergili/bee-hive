@@ -41,7 +41,7 @@ const EditProfile = () => {
       setFormData({
         name: name || "",
         description: description || "",
-        imageUrl: "",
+        imageUrl: imageUrl || "",
       });
     }
   }, [user]);
@@ -53,22 +53,33 @@ const EditProfile = () => {
   const handleSave = async () => {
     setLoading(true);
     try {
-      updateUser(formData);
+      updateUser({ ...user, ...formData });
+      const updatedImageUrl =
+        formData.imageUrl && !formData.imageUrl.startsWith("https://")
+          ? formData.imageUrl
+          : "";
+
+      console.log("avatarrr2222", updatedImageUrl);
+
+      const updatedData = {
+        ...formData,
+        imageUrl: updatedImageUrl,
+      };
+
       await updateUserProfile(
         user!.email,
-        formData.name,
-        formData.description,
-        formData.imageUrl
+        updatedData.name,
+        updatedData.description,
+        updatedData.imageUrl
       );
 
       navigation.goBack();
     } catch (error) {
-      Alert.alert("Erro", "Erro ao atualizar perfil");
+      Alert.alert("Erro", "Erro ao atualizar perfil" + error);
     } finally {
       setLoading(false);
     }
   };
-
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.All,

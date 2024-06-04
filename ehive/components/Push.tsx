@@ -10,6 +10,7 @@ import {
   StackActions,
 } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { updateExpoTokenByEmail } from "@/services/apiService";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -76,7 +77,7 @@ async function registerForPushNotificationsAsync() {
   return token?.data ?? "";
 }
 
-export default function Push() {
+export default function Push({ email }: { email: string | undefined }) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [expoPushToken, setExpoPushToken] = useState("");
   const [notification, setNotification] =
@@ -91,12 +92,7 @@ export default function Push() {
         setExpoPushToken(token);
         console.log(token, "expoPushToken");
 
-        //TODO: SALVAR NO BANCO DE DADOS EXPOPUSHTOKEN
-        // const result = await backendClient
-        //   ?.collection("users")
-        //   .update(backendClient?.authStore.model?.id, {
-        //     pushToken: token,
-        //   }); salvar no banco de dados
+        if (email) await updateExpoTokenByEmail(email, token);
       });
     } catch (error) {
       console.log("Erro ao pegar código de notificação", error);
