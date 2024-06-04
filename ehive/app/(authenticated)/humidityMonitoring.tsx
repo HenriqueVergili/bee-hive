@@ -125,8 +125,7 @@ const HumidityMonitoring: React.FC = () => {
         ·Monitore as condições regularmente e ajuste conforme necessário.
               `;
       } else {
-        hiveData.advice = `Parabéns! Sua colmeia está com níveis de umidade saudáveis. Continue monitorando as condições e ajustando conforme
-        necessário para manter um ambiente propício ao desenvolvimento das abelhas e à produção de mel de alta qualidade.`;
+        hiveData.advice = `Parabéns! Sua colmeia está com níveis de umidade saudáveis. Continue monitorando as condições e ajustando conforme necessário para manter um ambiente propício ao desenvolvimento das abelhas e à produção de mel de alta qualidade.`;
       }
       setContent(hiveData.generalInfo);
     }
