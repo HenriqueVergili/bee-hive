@@ -9,7 +9,7 @@ import {
 import { Image } from "expo-image";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { defaultStyles } from "@/constants/Styles";
@@ -89,10 +89,12 @@ const Page = () => {
     ]);
   };
 
-  useEffect(() => {
-    getHivesAndBeesCount();
-    console.log("HIVES", user);
-  }, [user]);
+  useFocusEffect(
+    React.useCallback(() => {
+      getHivesAndBeesCount();
+      console.log("HIVES", user);
+    }, [user])
+  );
 
   const toggleModalApiaries = () => {
     setModalApiaries(!isModalApiaries);

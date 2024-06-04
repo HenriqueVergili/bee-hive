@@ -49,37 +49,22 @@ const ModalApiaries: React.FC<ModalProps> = ({ isVisible, onClose, hives }) => {
     );
   }
 
-  let maxWeightHive = hives[0];
-  let averageTemperature = 0;
-  let averageHumidity = 0;
-  let averageSound = 0;
+  const maxWeightHive = hives.reduce(
+    (maxHive, hive) =>
+      parseFloat(hive.weight) > parseFloat(maxHive.weight) ? hive : maxHive,
+    hives[0]
+  );
 
-  useEffect(() => {
-    if (
-      !hives ||
-      hives.length === 0 ||
-      hives.message?.includes("Verifique e tente novamente")
-    ) {
-      maxWeightHive = hives.reduce(
-        (maxHive, hive) =>
-          parseFloat(hive.weight) > parseFloat(maxHive.weight) ? hive : maxHive,
-        hives[0]
-      );
-
-      const calculateAverage = (key: keyof Hive) => {
-        const total = hives.reduce((sum, hive) => {
-          const value = parseFloat(hive[key]);
-          return !isNaN(value) ? sum + value : sum;
-        }, 0);
-        return total / hives.length;
-      };
-
-      const averageTemperature = calculateAverage("temperature").toFixed(2);
-      const averageHumidity = calculateAverage("humidity").toFixed(2);
-      const averageSound = calculateAverage("sound").toFixed(2);
-    }
-  }, [hives]);
-
+  const calculateAverage = (key: keyof Hive) => {
+    const total = hives.reduce((sum, hive) => {
+      const value = parseFloat(hive[key]);
+      return !isNaN(value) ? sum + value : sum;
+    }, 0);
+    return total / hives.length;
+  };
+  const averageTemperature = calculateAverage("temperature").toFixed(2);
+  const averageHumidity = calculateAverage("humidity").toFixed(2);
+  const averageSound = calculateAverage("sound").toFixed(2);
   const shareInfo = () => {
     Share.share({
       message: `Estou usando o APP E-Hive, e tenho ${hives.length} colmeias. Dentre elas, a com maior número de mel é a ${maxWeightHive.name} com ${maxWeightHive.weight}kg, a temperatura média é de ${averageTemperature} °C, a umidade média é de ${averageHumidity} % e o som ambiente médio é de ${averageSound} dB. Baixe o APP E-Hive e comece a monitorar suas colmeias!`,
