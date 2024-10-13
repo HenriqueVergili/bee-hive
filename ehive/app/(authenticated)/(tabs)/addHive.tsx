@@ -109,7 +109,10 @@ const Page = () => {
       console.log("Nome:", name);
       console.log("Tipo de abelha:", value);
       console.log("Imagem:", image);
-      await setUserHive(name, id, value, user?.id)
+      if (!user) {
+        throw new Error("Usuário não autenticado para adicionar colmeia");
+      }
+      await setUserHive(name, id, value, user.id)
         .then(async (data) => {
           if (image) {
             console.log("Enviando imagem");
