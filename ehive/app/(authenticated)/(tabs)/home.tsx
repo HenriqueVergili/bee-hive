@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Text,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { router, useNavigation } from "expo-router";
 import Push from "@/components/Push";
@@ -207,7 +207,7 @@ const Page: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         contentInsetAdjustmentBehavior="always"
         refreshControl={
@@ -273,7 +273,7 @@ const Page: React.FC = () => {
         hideTransitionAnimation={"fade"}
         networkActivityIndicatorVisible={false}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

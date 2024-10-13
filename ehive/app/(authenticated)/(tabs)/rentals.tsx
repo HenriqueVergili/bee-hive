@@ -1,0 +1,276 @@
+import React, { useEffect, useState } from "react";
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Text,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import MainHeader from "@/components/MainHeader";
+import { router } from "expo-router";
+import { Skeleton } from "moti/skeleton";
+import { StatusBar } from "expo-status-bar";
+import { defaultStyles } from "@/constants/Styles";
+import { HiveForRental } from "@/types/HiveForRental";
+
+const Page: React.FC = () => {
+  const [loading, setLoading] = useState(true);
+  const [hives, setHives] = useState<HiveForRental[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const title = `Locação de Colmeias!`;
+
+  // Mockado para simular dados de colmeias
+  const mockedRentals: HiveForRental[] = [
+    {
+      id: "1",
+      name: "Colmeia São Paulo",
+      temperature: 25,
+      humidity: 60,
+      sound: 70,
+      weight: 5000,
+      imageUrl: "https://example.com/hive1.jpg",
+      details: "Colmeia em excelente estado, ideal para produção de mel.",
+      beeType: "Apis mellifera",
+      price: 100,
+      rentalDuration: "1 mês",
+      location: "São Paulo",
+      renterEmail: "usuario1@example.com",
+    },
+    {
+      id: "2",
+      name: "Colmeia Rio de Janeiro",
+      temperature: 28,
+      humidity: 55,
+      sound: 65,
+      weight: 4800,
+      imageUrl: "https://example.com/hive2.jpg",
+      details: "Colmeia com alta produtividade, perfeita para iniciantes.",
+      beeType: "Melipona scutellaris",
+      price: 80,
+      rentalDuration: "2 semanas",
+      location: "Rio de Janeiro",
+      renterEmail: "usuario2@example.com",
+    },
+    {
+      id: "3",
+      name: "Colmeia Belo Horizonte",
+      temperature: 24,
+      humidity: 58,
+      sound: 72,
+      weight: 5100,
+      imageUrl: "https://example.com/hive3.jpg",
+      details:
+        "Colmeia robusta, com excelentes condições para produção contínua.",
+      beeType: "Trigona spinipes",
+      price: 50,
+      rentalDuration: "3 meses",
+      location: "Belo Horizonte",
+      renterEmail: "usuario3@example.com",
+    },
+    // Adicione mais locações mockadas conforme necessário
+  ];
+
+  useEffect(() => {
+    // Simulate data fetching
+    setTimeout(() => {
+      setHives(mockedRentals);
+      setLoading(false);
+    }, 2000);
+  }, []);
+
+  function onRefresh() {
+    setRefreshing(true);
+    // Simulate refreshing data
+    setTimeout(() => {
+      setHives(mockedRentals); // In real case, fetch new data
+      setRefreshing(false);
+    }, 2000);
+  }
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <MainHeader title={"E-Hive"} />
+        <ScrollView
+          contentInsetAdjustmentBehavior="always"
+          style={{
+            width: "85%",
+            alignSelf: "center",
+          }}
+        >
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 20 }} />
+          <Skeleton width={"100%"} height={380} colorMode="light" />
+          <View style={{ height: 55 }} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (hives.length === 0) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <MainHeader title={title} />
+        <ScrollView
+          contentInsetAdjustmentBehavior="always"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={"black"}
+              colors={["black"]}
+            />
+          }
+          style={{
+            width: "85%",
+            alignSelf: "center",
+          }}
+        >
+          <View style={{ height: 20 }} />
+          <View
+            style={{
+              width: "100%",
+              height: 280,
+              alignSelf: "center",
+              backgroundColor: "#fff",
+              borderRadius: 20,
+              padding: 20,
+            }}
+          >
+            <Text
+              style={{
+                textAlign: "center",
+                marginTop: 20,
+                fontSize: 20,
+                fontFamily: "Poppins_700Bold",
+              }}
+            >
+              Você ainda não possui colmeias cadastradas.
+            </Text>
+            <Text
+              style={{
+                textAlign: "center",
+                marginTop: 20,
+                fontSize: 16,
+                fontFamily: "Poppins_400Regular",
+              }}
+            >
+              Clique no botão abaixo para adicionar uma nova colmeia.
+            </Text>
+            <View style={{ height: 20 }} />
+            <TouchableOpacity
+              style={[
+                defaultStyles.button,
+                defaultStyles.shadow,
+                { width: "90%", alignSelf: "center" },
+              ]}
+              onPress={() => {
+                router.push("/(authenticated)/(tabs)/addHive");
+              }}
+            >
+              <Text style={styles.buttonText}>Adicionar colmeia</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="always"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={"black"}
+            colors={["black"]}
+          />
+        }
+      >
+        <MainHeader title={title} />
+        <View style={styles.hiveList}>
+          {hives.map((hive) => (
+            <HiveCard key={hive.id} hive={hive} />
+          ))}
+        </View>
+        <View style={{ height: 55 }} />
+      </ScrollView>
+
+      <StatusBar
+        style="dark"
+        backgroundColor={"transparent"}
+        translucent={true}
+        animated={true}
+        hideTransitionAnimation={"fade"}
+        networkActivityIndicatorVisible={false}
+      />
+    </SafeAreaView>
+  );
+};
+
+const HiveCard: React.FC<{ hive: HiveForRental }> = ({ hive }) => {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{hive.beeType}</Text>
+      <Text style={styles.cardText}>Preço: R${hive.price}</Text>
+      <Text style={styles.cardText}>
+        Tempo de aluguel: {hive.rentalDuration}
+      </Text>
+      <Text style={styles.cardText}>Localização: {hive.location}</Text>
+      {/* Add any other info or buttons as needed */}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFB300",
+    marginBottom: -35,
+  },
+  buttonText: {
+    color: "white",
+    textAlign: "center",
+    justifyContent: "center",
+    fontSize: 20,
+    fontFamily: "Poppins_900Black",
+  },
+  hiveList: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 15,
+    padding: 20,
+    marginBottom: 20,
+    // Shadow for iOS
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    // Elevation for Android
+    elevation: 3,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontFamily: "Poppins_700Bold",
+    marginBottom: 10,
+  },
+  cardText: {
+    fontSize: 16,
+    fontFamily: "Poppins_400Regular",
+    marginBottom: 5,
+  },
+});
+
+export default Page;

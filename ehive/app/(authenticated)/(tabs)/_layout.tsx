@@ -23,6 +23,15 @@ const Layout = () => {
         }}
       />
       <Tabs.Screen
+        name="rentals"
+        options={{
+          title: "Aluguel",
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons name="water" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="addHive"
         options={{
           headerShown: false,

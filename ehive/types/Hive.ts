@@ -7,4 +7,5 @@ export interface Hive {
   weight: number;
   imageUrl: string;
   details: string;
+  beeType: string;
 }
