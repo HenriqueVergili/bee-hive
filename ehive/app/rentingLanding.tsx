@@ -1,0 +1,139 @@
+import { useAssets } from "expo-asset";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { Link } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const Notification = () => {
+    const [assets] = useAssets([require("@/assets/landing/monitoring.png")]);
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={[styles.titleBanner, styles.shadow]}>
+        <Text style={styles.title}>Locação</Text>
+      </View>
+
+      {assets && (
+        <Image
+          source={{
+            uri: assets[0].uri,
+          }}
+          style={{ width: "70%", height: "30%", marginTop: 20 }}
+          resizeMode="contain"
+          resizeMethod="resize"
+        />
+      )}
+
+      <View style={[styles.infoContainer, styles.shadow]}>
+        <Text style={styles.subTitle}>Polinização para plantio</Text>
+        <Text style={styles.description}>
+        Nosso aplicativo também oferece um sistema de locação de colmeias, onde é possível anunciar sua colmeia para locação ou buscar uma colméia para auxiliar na polinização da sua plantação.
+        </Text>
+
+        <Link href="/notifyLanding" style={[styles.button, styles.shadow]} asChild>
+          <TouchableOpacity>
+            <Text style={styles.buttonText}>Próximo</Text>
+          </TouchableOpacity>
+        </Link>
+
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "center",
+            marginTop: 10,
+            marginBottom: -10,
+          }}
+        >
+          <View style={styles.inativeScreen}></View>
+          <View style={styles.inativeScreen}></View>
+          <View style={styles.actualScreen}></View>
+          <View style={styles.inativeScreen}></View>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFB300",
+    alignItems: "center",
+    justifyContent: "space-evenly",
+  },
+  infoContainer: {
+    backgroundColor: "#FFF",
+    paddingStart: "5%",
+    paddingEnd: "5%",
+    width: "85%",
+    borderRadius: 20,
+    marginTop: 20,
+    paddingBottom: 20,
+  },
+  titleBanner: {
+    backgroundColor: "#FFF",
+    width: "85%",
+    height: 53,
+    borderRadius: 15,
+  },
+  title: {
+    color: "black",
+    fontFamily: "Poppins_700Bold",
+    textAlign: "center",
+    marginTop: 10,
+    fontSize: 20,
+  },
+  subTitle: {
+    color: "black",
+    fontFamily: "Poppins_700Bold",
+    textAlign: "center",
+    marginTop: 10,
+    fontSize: 20,
+  },
+  description: {
+    color: "#AAAAAA",
+    textAlign: "justify",
+    marginTop: 10,
+    fontSize: 16,
+    fontFamily: "Poppins_400Regular",
+  },
+  button: {
+    backgroundColor: "#FFB300",
+    borderRadius: 15,
+    width: "80%",
+    height: 50,
+    marginTop: 20,
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  buttonText: {
+    color: "white",
+    textAlign: "center",
+    justifyContent: "center",
+    fontSize: 20,
+    fontFamily: "Poppins_900Black",
+  },
+  shadow: {
+    // Configuração de sombra para iOS
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    // Configuração de elevação para Android
+    elevation: 5,
+  },
+  actualScreen: {
+    width: 40,
+    height: 10,
+    backgroundColor: "#FFB402",
+    borderRadius: 10,
+    margin: 5,
+  },
+  inativeScreen: {
+    width: 24,
+    height: 10,
+    backgroundColor: "#F6CD6C",
+    borderRadius: 10,
+    margin: 5,
+  },
+});
+export default Notification;

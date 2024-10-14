@@ -48,6 +48,7 @@ const Notification = () => {
         >
           <View style={styles.inativeScreen}></View>
           <View style={styles.inativeScreen}></View>
+          <View style={styles.inativeScreen}></View>
           <View style={styles.actualScreen}></View>
         </View>
       </View>

@@ -160,7 +160,7 @@ const Page = () => {
             >
               Não tem uma conta?{" "}
               <Link
-                href="/signup"
+                href="/accountType"
                 style={{
                   color: "#FFB300",
                   alignSelf: "flex-end",

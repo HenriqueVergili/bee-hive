@@ -49,6 +49,7 @@ const Page = () => {
           <View style={styles.actualScreen}></View>
           <View style={styles.inativeScreen}></View>
           <View style={styles.inativeScreen}></View>
+          <View style={styles.inativeScreen}></View>
         </View>
       </View>
     </SafeAreaView>

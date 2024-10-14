@@ -33,7 +33,7 @@ const Monitoring = () => {
         </Text>
 
         <Link
-          href="/notifyLanding"
+          href="/rentingLanding"
           style={[styles.button, styles.shadow]}
           asChild
         >
@@ -52,6 +52,7 @@ const Monitoring = () => {
         >
           <View style={styles.inativeScreen}></View>
           <View style={styles.actualScreen}></View>
+          <View style={styles.inativeScreen}></View>
           <View style={styles.inativeScreen}></View>
         </View>
       </View>
