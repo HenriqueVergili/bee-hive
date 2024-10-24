@@ -5,4 +5,5 @@ export interface HiveForRental extends Hive {
   rentalDuration: string;
   location: string;
   renterEmail: string;
+  renterPhone: string;
 }

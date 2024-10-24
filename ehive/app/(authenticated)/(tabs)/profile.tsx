@@ -45,6 +45,7 @@ const Page = () => {
   const [hives, setHives] = useState(null);
   const [bees, setBees] = useState<Bee[]>([]);
   const [hivesQuantity, setHivesQuantity] = useState(0);
+  const [rentalQuantity, setRentalQuantity] = useState(0);
   const [beesQuantity, setBeesQuantity] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -63,11 +64,17 @@ const Page = () => {
       console.log(data);
       if (data.message?.includes("Verifique e tente novamente")) {
         setHivesQuantity(0);
+        setRentalQuantity(0); // Defina o valor de colmeias locadas como 0
         return;
       }
       setHives(data);
       setBees(data);
       setHivesQuantity(data.length);
+      
+      // Calcula a quantidade de colmeias locadas
+      const rentedHivesCount = data.filter((hive: any) => hive.isRented).length;
+      setRentalQuantity(rentedHivesCount); // Atualiza o estado com a quantidade de colmeias locadas
+  
       setBeesQuantity(countUniqueBeeSpeciesTotal(data));
     } catch (error) {
       console.error("Erro ao obter dados do colmeia:", error);
@@ -179,6 +186,9 @@ const Page = () => {
               <Text style={styles.bannerText}>Não há colmeias registradas</Text>
             </View>
             <View style={[styles.secondBanner]}>
+              <Text style={styles.bannerText}>Não há colmeias locadas</Text>
+            </View>
+            <View style={[styles.secondBanner]}>
               <Text style={styles.bannerText}>Não há espécies de abelhas</Text>
             </View>
           </>
@@ -211,6 +221,15 @@ const Page = () => {
                 </Text>
               )}
             </TouchableOpacity>
+            <View style={[styles.secondBanner]}>
+              <Text style={styles.bannerText}>
+                {rentalQuantity > 0
+                  ? `${rentalQuantity} Colmeia${
+                      rentalQuantity > 1 ? "s" : ""
+                    } locada${rentalQuantity > 1 ? "s" : ""}`
+                  : "Não há colmeias locadas"}
+              </Text>
+            </View>
           </>
         )}
         <View style={styles.buttonsContainer}>
@@ -316,6 +335,7 @@ const styles = StyleSheet.create({
   bannerText: {
     fontSize: 20,
     textAlign: "center",
+
   },
   buttonsContainer: {
     flexDirection: "row",

@@ -5,7 +5,7 @@ export interface Hive {
   humidity: number;
   sound: number;
   weight: number;
-  imageUrl: string;
+  imageUrl: string | any;
   details: string;
   beeType: string;
 }

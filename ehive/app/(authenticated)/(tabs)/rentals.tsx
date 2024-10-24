@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
   Text,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
@@ -31,13 +32,14 @@ const Page: React.FC = () => {
       humidity: 60,
       sound: 70,
       weight: 5000,
-      imageUrl: "https://example.com/hive1.jpg",
+      imageUrl: "https://img.freepik.com/fotos-premium/apicultor-esta-trabalhando-com-abelhas-e-colmeias-no-conceito-de-apicultura-apiario_255667-33204.jpg",
       details: "Colmeia em excelente estado, ideal para produção de mel.",
       beeType: "Apis mellifera",
       price: 100,
       rentalDuration: "1 mês",
       location: "São Paulo",
       renterEmail: "usuario1@example.com",
+      renterPhone: "15 99674-8132",
     },
     {
       id: "2",
@@ -46,13 +48,14 @@ const Page: React.FC = () => {
       humidity: 55,
       sound: 65,
       weight: 4800,
-      imageUrl: "https://example.com/hive2.jpg",
+      imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1hv-a7jjjucb3Dbhq_NMXAHgT4N-atz7Z6A&s",
       details: "Colmeia com alta produtividade, perfeita para iniciantes.",
       beeType: "Melipona scutellaris",
       price: 80,
       rentalDuration: "2 semanas",
       location: "Rio de Janeiro",
       renterEmail: "usuario2@example.com",
+      renterPhone: "24 98541-3722"
     },
     {
       id: "3",
@@ -61,7 +64,7 @@ const Page: React.FC = () => {
       humidity: 58,
       sound: 72,
       weight: 5100,
-      imageUrl: "https://example.com/hive3.jpg",
+      imageUrl: "https://img.freepik.com/fotos-premium/apicultor-cuidando-de-colmeias-no-apiario_506134-10169.jpg",
       details:
         "Colmeia robusta, com excelentes condições para produção contínua.",
       beeType: "Trigona spinipes",
@@ -69,6 +72,7 @@ const Page: React.FC = () => {
       rentalDuration: "3 meses",
       location: "Belo Horizonte",
       renterEmail: "usuario3@example.com",
+      renterPhone: "31 99663-9991"
     },
     // Adicione mais locações mockadas conforme necessário
   ];
@@ -220,12 +224,21 @@ const Page: React.FC = () => {
 const HiveCard: React.FC<{ hive: HiveForRental }> = ({ hive }) => {
   return (
     <View style={styles.card}>
+    {/* Adicionar imagem no topo do card */}
+    <Image
+      source={{ uri: hive.imageUrl }} // Usando a URL da imagem do objeto hive
+      style={styles.cardImage} // Aplicar estilo para cobrir horizontalmente
+    />
       <Text style={styles.cardTitle}>{hive.beeType}</Text>
-      <Text style={styles.cardText}>Preço: R${hive.price}</Text>
+      <Text style={styles.priceText}>R${hive.price}/Colméia</Text>
       <Text style={styles.cardText}>
-        Tempo de aluguel: {hive.rentalDuration}
+      <Text style={{ fontWeight: 'bold' }}>Tempo mínimo:</Text> {hive.rentalDuration}
       </Text>
-      <Text style={styles.cardText}>Localização: {hive.location}</Text>
+      <Text style={styles.cardText}><Text style={{ fontWeight: 'bold' }}>Localização:</Text> {hive.location}</Text>
+      <Text style={styles.cardText}>
+        <Text style={{ fontWeight: 'bold' }}>Contatos:</Text>
+        {"\n"}{hive.renterEmail} {"\n"}{hive.renterPhone}
+      </Text>
       {/* Add any other info or buttons as needed */}
     </View>
   );
@@ -261,8 +274,18 @@ const styles = StyleSheet.create({
     // Elevation for Android
     elevation: 3,
   },
+  cardImage: {
+    width: 372,
+    height: 150,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    marginBottom: 10,
+    marginTop: -20,
+    marginLeft: -20,
+    
+  },
   cardTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontFamily: "Poppins_700Bold",
     marginBottom: 10,
   },
@@ -270,6 +293,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Poppins_400Regular",
     marginBottom: 5,
+  },
+  priceText: {
+    fontSize: 18,
+    fontFamily: "Poppins_400Regular",
+    marginBottom: 5,
+    fontWeight: "bold",
   },
 });
 
