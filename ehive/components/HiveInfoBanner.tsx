@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 interface HiveInfoBannerProps {
   hive: Hive;
   onDetailsPress: (event: GestureResponderEvent) => void;
+  onRentPress: (event: GestureResponderEvent) => void;
   onNavigateToTemp: (event: GestureResponderEvent) => void;
   onNavigateToHumidity: (event: GestureResponderEvent) => void;
   onNavigateToSound: (event: GestureResponderEvent) => void;
@@ -26,6 +27,7 @@ interface HiveInfoBannerProps {
 const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
   hive,
   onDetailsPress,
+  onRentPress,
   onNavigateToTemp,
   onNavigateToHumidity,
   onNavigateToSound,
@@ -103,7 +105,21 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
 
       <View style={styles.infoButtonContainer}>
         <TouchableOpacity
-          style={[styles.infoButton, defaultStyles.shadow]}
+          style={[
+            styles.infoButton,
+            defaultStyles.shadow,
+            { backgroundColor: "green" },
+          ]}
+          onPress={onRentPress}
+        >
+          <Text style={styles.infoButtonText}>Alugar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.infoButton,
+            defaultStyles.shadow,
+            { backgroundColor: "#FFB300" },
+          ]}
           onPress={onDetailsPress}
         >
           <Text style={styles.infoButtonText}>Detalhes</Text>
@@ -152,9 +168,9 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_400Regular",
   },
   infoButton: {
-    backgroundColor: "#FFB300",
     borderRadius: 10,
-    width: "80%",
+    marginHorizontal: "auto",
+    width: "40%",
     height: 40,
     marginTop: 10,
     alignSelf: "center",
@@ -168,7 +184,12 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins_900Black",
   },
   infoButtonContainer: {
+    flexDirection: "row",
     width: "100%",
+
+    alignSelf: "center",
+    marginTop: 20,
+    gap: 10,
   },
 });
 

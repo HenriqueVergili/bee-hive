@@ -197,6 +197,31 @@ async function updateExpoTokenByEmail(
   }
 }
 
+export const setHiveForRental = async (rentalData: any) => {
+  try {
+    //TODO: CRIAR A FUNÇÃO REAL, ESSA AQ É SÓ UM EXEMPLO N SEI COMO ESTÁ NO BACKEND TEM QUE INTEGRAR
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-rental`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(rentalData),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export {
   getHivesByUserEmail,
   getUserByEmail,

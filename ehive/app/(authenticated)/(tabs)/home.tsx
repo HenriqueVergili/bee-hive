@@ -225,6 +225,11 @@ const Page: React.FC = () => {
             key={hive.id}
             hive={hive}
             onDetailsPress={() => toggleInfoModal(hive)}
+            onRentPress={() => {
+              navigation.push("(authenticated)/rentHive", {
+                hive: hive.id,
+              });
+            }}
             onNavigateToTemp={() => {
               navigation.navigate("(authenticated)/tempMonitoring", {
                 hive: hive.id,

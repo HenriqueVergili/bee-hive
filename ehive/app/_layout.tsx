@@ -155,6 +155,10 @@ const InitialLayout = () => {
         name="(authenticated)/mapLocation"
         options={{ title: "Localização da Colméia" }}
       />
+      <Stack.Screen
+        name="(authenticated)/rentHive"
+        options={{ headerShown: false }}
+      />
     </Stack>
   );
 };
