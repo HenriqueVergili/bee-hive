@@ -41,6 +41,15 @@ const Layout = () => {
         }}
       />
       <Tabs.Screen
+        name="contracts"
+        options={{
+          title: "Contratos",
+          tabBarIcon: ({ size, color }) => (
+            <Ionicons name="document" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
