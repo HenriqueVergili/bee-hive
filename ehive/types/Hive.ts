@@ -8,4 +8,6 @@ export interface Hive {
   imageUrl: string | any;
   details: string;
   beeType: string;
+  latitude?: number;
+  longitude?: number;
 }

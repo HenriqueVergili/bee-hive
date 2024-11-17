@@ -22,6 +22,11 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCeUqobP3430tLkUnHN3D9fEXlOBcT7mrc"
+        }
+      },
       "package": "com.tcc.ehive"
     },
     "web": {

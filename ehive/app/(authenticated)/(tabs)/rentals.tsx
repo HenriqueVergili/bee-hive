@@ -32,7 +32,10 @@ const Page: React.FC = () => {
       humidity: 60,
       sound: 70,
       weight: 5000,
-      imageUrl: "https://img.freepik.com/fotos-premium/apicultor-esta-trabalhando-com-abelhas-e-colmeias-no-conceito-de-apicultura-apiario_255667-33204.jpg",
+      latitude: -23.5505,
+      longitude: -46.6333,
+      imageUrl:
+        "https://img.freepik.com/fotos-premium/apicultor-esta-trabalhando-com-abelhas-e-colmeias-no-conceito-de-apicultura-apiario_255667-33204.jpg",
       details: "Colmeia em excelente estado, ideal para produção de mel.",
       beeType: "Apis mellifera",
       price: 100,
@@ -48,14 +51,15 @@ const Page: React.FC = () => {
       humidity: 55,
       sound: 65,
       weight: 4800,
-      imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1hv-a7jjjucb3Dbhq_NMXAHgT4N-atz7Z6A&s",
+      imageUrl:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1hv-a7jjjucb3Dbhq_NMXAHgT4N-atz7Z6A&s",
       details: "Colmeia com alta produtividade, perfeita para iniciantes.",
       beeType: "Melipona scutellaris",
       price: 80,
       rentalDuration: "2 semanas",
       location: "Rio de Janeiro",
       renterEmail: "usuario2@example.com",
-      renterPhone: "24 98541-3722"
+      renterPhone: "24 98541-3722",
     },
     {
       id: "3",
@@ -64,7 +68,8 @@ const Page: React.FC = () => {
       humidity: 58,
       sound: 72,
       weight: 5100,
-      imageUrl: "https://img.freepik.com/fotos-premium/apicultor-cuidando-de-colmeias-no-apiario_506134-10169.jpg",
+      imageUrl:
+        "https://img.freepik.com/fotos-premium/apicultor-cuidando-de-colmeias-no-apiario_506134-10169.jpg",
       details:
         "Colmeia robusta, com excelentes condições para produção contínua.",
       beeType: "Trigona spinipes",
@@ -72,7 +77,7 @@ const Page: React.FC = () => {
       rentalDuration: "3 meses",
       location: "Belo Horizonte",
       renterEmail: "usuario3@example.com",
-      renterPhone: "31 99663-9991"
+      renterPhone: "31 99663-9991",
     },
     // Adicione mais locações mockadas conforme necessário
   ];
@@ -224,20 +229,36 @@ const Page: React.FC = () => {
 const HiveCard: React.FC<{ hive: HiveForRental }> = ({ hive }) => {
   return (
     <View style={styles.card}>
-    {/* Adicionar imagem no topo do card */}
-    <Image
-      source={{ uri: hive.imageUrl }} // Usando a URL da imagem do objeto hive
-      style={styles.cardImage} // Aplicar estilo para cobrir horizontalmente
-    />
+      {/* Adicionar imagem no topo do card */}
+      <Image
+        source={{ uri: hive.imageUrl }} // Usando a URL da imagem do objeto hive
+        style={styles.cardImage} // Aplicar estilo para cobrir horizontalmente
+      />
       <Text style={styles.cardTitle}>{hive.beeType}</Text>
       <Text style={styles.priceText}>R${hive.price}/Colméia</Text>
       <Text style={styles.cardText}>
-      <Text style={{ fontWeight: 'bold' }}>Tempo mínimo:</Text> {hive.rentalDuration}
+        <Text style={{ fontWeight: "bold" }}>Tempo mínimo:</Text>{" "}
+        {hive.rentalDuration}
       </Text>
-      <Text style={styles.cardText}><Text style={{ fontWeight: 'bold' }}>Localização:</Text> {hive.location}</Text>
+      <Text
+        style={styles.cardText}
+        onPress={() => {
+          router.push({
+            pathname: "/(authenticated)/mapLocation",
+            params: {
+              latitude: hive.latitude?.toString(),
+              longitude: hive.longitude?.toString(),
+            },
+          });
+        }}
+      >
+        <Text style={{ fontWeight: "bold" }}>Localização:</Text> {hive.location}
+      </Text>
       <Text style={styles.cardText}>
-        <Text style={{ fontWeight: 'bold' }}>Contatos:</Text>
-        {"\n"}{hive.renterEmail} {"\n"}{hive.renterPhone}
+        <Text style={{ fontWeight: "bold" }}>Contatos:</Text>
+        {"\n"}
+        {hive.renterEmail} {"\n"}
+        {hive.renterPhone}
       </Text>
       {/* Add any other info or buttons as needed */}
     </View>
@@ -282,7 +303,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: -20,
     marginLeft: -20,
-    
   },
   cardTitle: {
     fontSize: 20,

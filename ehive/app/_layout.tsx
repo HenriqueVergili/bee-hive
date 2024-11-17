@@ -27,6 +27,7 @@ import { StatusBar } from "expo-status-bar";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { UserProvider } from "./context/UserContext";
 import LoadingAnimation from "@/components/LoadingAnimation";
+import MapLocation from "./(authenticated)/mapLocation";
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,
@@ -120,6 +121,7 @@ const InitialLayout = () => {
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="signup" options={{ headerShown: false }} />
       <Stack.Screen name="signupsenha" options={{ headerShown: false }} />
+
       <Stack.Screen
         name="(authenticated)/tempMonitoring"
         options={{ headerShown: false }}
@@ -148,6 +150,10 @@ const InitialLayout = () => {
       <Stack.Screen
         name="(authenticated)/editProfile"
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="(authenticated)/mapLocation"
+        options={{ title: "Localização da Colméia" }}
       />
     </Stack>
   );
