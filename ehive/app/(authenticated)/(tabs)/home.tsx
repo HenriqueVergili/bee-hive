@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -24,6 +24,7 @@ import {
 import { Skeleton } from "moti/skeleton";
 import { StatusBar } from "expo-status-bar";
 import { defaultStyles } from "@/constants/Styles";
+import DropDownPicker from "react-native-dropdown-picker";
 
 const Page: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -35,6 +36,14 @@ const Page: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [deletedHiveIds, setDeletedHiveIds] = useState<string[]>([]);
   const POLL_INTERVAL = 5000; // Poll every 5 seconds
+
+  const [openDropdown, setOpenDropdown] = useState(false);
+  const [filterOption, setFilterOption] = useState("todas");
+  const [filterOptions, setFilterOptions] = useState([
+    { label: "Todas", value: "todas" },
+    { label: "Alugadas", value: "alugadas" },
+    { label: "Não Alugadas", value: "nao_alugadas" },
+  ]);
 
   const fetchHives = async () => {
     if (!user) return;
@@ -48,17 +57,26 @@ const Page: React.FC = () => {
       const filteredHives = data.filter(
         (hive: { id: string }) => !deletedHiveIds.includes(hive.id)
       );
-      setHives(filteredHives);
+
+      let hivesToSet = filteredHives;
+      // if (filterOption === "alugadas") { TODO: VERIFICAR SE ESTÁ ALUGADA OU NÃO E ADICIONAR FILTRO
+      //   hivesToSet = filteredHives.filter((hive: Hive) => hive.rented === true);
+      // } else if (filterOption === "nao_alugadas") {
+      //   hivesToSet = filteredHives.filter(
+      //     (hive: Hive) => hive.rented === false
+      //   );
+      // }
+      setHives(hivesToSet);
     } catch (error) {
       console.error("Erro ao obter dados da colmeia:", error);
     }
   };
 
-  const onRefresh = React.useCallback(() => {
+  const onRefresh = useCallback(() => {
     if (!user) return;
     setRefreshing(true);
     fetchHives().finally(() => setRefreshing(false));
-  }, [user]);
+  }, [user, filterOption]);
 
   const toggleInfoModal = (hive: Hive) => {
     setSelectedHive(hive);
@@ -96,6 +114,12 @@ const Page: React.FC = () => {
     const intervalId = setInterval(fetchHives, POLL_INTERVAL);
     return () => clearInterval(intervalId);
   }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      fetchHives();
+    }
+  }, [filterOption, user]);
 
   const title = `Bem vindo, ${user?.name || "usuário"}!`;
 
@@ -141,6 +165,29 @@ const Page: React.FC = () => {
     return (
       <SafeAreaView style={styles.container}>
         <MainHeader title={title} />
+        <View style={{ zIndex: 1000, paddingHorizontal: 30, marginTop: 15 }}>
+          <DropDownPicker
+            open={openDropdown}
+            value={filterOption}
+            items={filterOptions}
+            setOpen={setOpenDropdown}
+            setValue={setFilterOption}
+            setItems={setFilterOptions}
+            style={{
+              backgroundColor: "#F3F3F3",
+              borderWidth: 0,
+              paddingLeft: 20,
+            }}
+            textStyle={{ fontSize: 20 }}
+            placeholderStyle={{
+              color: "#606060",
+            }}
+            placeholder="Selecione a opção"
+            zIndex={5000}
+            zIndexInverse={1000}
+            dropDownDirection="BOTTOM"
+          />
+        </View>
         <ScrollView
           contentInsetAdjustmentBehavior="always"
           refreshControl={
@@ -220,6 +267,29 @@ const Page: React.FC = () => {
         }
       >
         <MainHeader title={title} />
+        <View style={{ zIndex: 1000, paddingHorizontal: 30, marginTop: 15 }}>
+          <DropDownPicker
+            open={openDropdown}
+            value={filterOption}
+            items={filterOptions}
+            setOpen={setOpenDropdown}
+            setValue={setFilterOption}
+            setItems={setFilterOptions}
+            style={{
+              backgroundColor: "#F3F3F3",
+              borderWidth: 0,
+              paddingLeft: 20,
+            }}
+            textStyle={{ fontSize: 20 }}
+            placeholderStyle={{
+              color: "#606060",
+            }}
+            placeholder="Selecione a opção"
+            zIndex={5000}
+            zIndexInverse={1000}
+            dropDownDirection="BOTTOM"
+          />
+        </View>
         {hives.map((hive) => (
           <HiveInfoBanner
             key={hive.id}
@@ -294,6 +364,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     fontSize: 20,
     fontFamily: "Poppins_900Black",
+  },
+  dropdown: {
+    backgroundColor: "#F3F3F3",
+    borderWidth: 0,
   },
 });
 
