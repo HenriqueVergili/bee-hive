@@ -17,6 +17,7 @@ interface HiveInfoBannerProps {
   hive: Hive;
   onDetailsPress: (event: GestureResponderEvent) => void;
   onRentPress: (event: GestureResponderEvent) => void;
+  isRented: boolean;
   onNavigateToTemp: (event: GestureResponderEvent) => void;
   onNavigateToHumidity: (event: GestureResponderEvent) => void;
   onNavigateToSound: (event: GestureResponderEvent) => void;
@@ -28,6 +29,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
   hive,
   onDetailsPress,
   onRentPress,
+  isRented,
   onNavigateToTemp,
   onNavigateToHumidity,
   onNavigateToSound,
@@ -57,6 +59,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
           <Ionicons name="trash-outline" size={24} color="black" />
         </TouchableOpacity>
       </View>
+
       <LinearGradient
         colors={["#FFB300", "#FFC948"]}
         style={styles.insideContainer}
@@ -80,6 +83,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
           <Text style={styles.infoText}>Umidade</Text>
         </TouchableOpacity>
       </LinearGradient>
+
       <LinearGradient
         colors={["#FFB300", "#FFC948"]}
         style={styles.insideContainer}
@@ -91,6 +95,7 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
           <Text style={styles.infoText}>Som</Text>
         </TouchableOpacity>
       </LinearGradient>
+
       <LinearGradient
         colors={["#FFB300", "#FFC948"]}
         style={styles.insideContainer}
@@ -108,12 +113,17 @@ const HiveInfoBanner: React.FC<HiveInfoBannerProps> = ({
           style={[
             styles.infoButton,
             defaultStyles.shadow,
-            { backgroundColor: "green" },
+            isRented ? styles.buttonRented : styles.buttonAvailable,
+            isRented && styles.buttonDisabled,
           ]}
-          onPress={onRentPress}
+          onPress={isRented ? undefined : onRentPress}
+          disabled={isRented}
         >
-          <Text style={styles.infoButtonText}>Alugar</Text>
+          <Text style={styles.infoButtonText}>
+            {isRented ? "Alugada" : "Alugar"}
+          </Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={[
             styles.infoButton,
@@ -190,6 +200,21 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 20,
     gap: 10,
+  },
+  rented: {
+    color: "green",
+    fontSize: 16,
+    marginTop: 5,
+    fontFamily: "Poppins_600SemiBold",
+  },
+  buttonAvailable: {
+    backgroundColor: "green",
+  },
+  buttonRented: {
+    backgroundColor: "grey",
+  },
+  buttonDisabled: {
+    opacity: 0.6,
   },
 });
 

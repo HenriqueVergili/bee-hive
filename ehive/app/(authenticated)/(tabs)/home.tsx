@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -45,6 +45,30 @@ const Page: React.FC = () => {
     { label: "Não Alugadas", value: "nao_alugadas" },
   ]);
 
+  const filterOptionRef = useRef(filterOption);
+
+  useEffect(() => {
+    filterOptionRef.current = filterOption;
+  }, [filterOption]);
+
+  // 3. Função para verificar se uma colmeia está alugada
+  const isHiveRented = (hive: Hive): boolean => {
+    interface Contract {
+      acceptedByLessee: boolean;
+      acceptedByLessor: boolean;
+      lesseeId: string | null;
+      deletedAt: string | null;
+    }
+
+    return hive.contracts.some(
+      (contract: Contract) =>
+        contract.acceptedByLessee &&
+        contract.acceptedByLessor &&
+        contract.lesseeId !== null &&
+        contract.deletedAt === null
+    );
+  };
+
   const fetchHives = async () => {
     if (!user) return;
     try {
@@ -59,13 +83,15 @@ const Page: React.FC = () => {
       );
 
       let hivesToSet = filteredHives;
-      // if (filterOption === "alugadas") { TODO: VERIFICAR SE ESTÁ ALUGADA OU NÃO E ADICIONAR FILTRO
-      //   hivesToSet = filteredHives.filter((hive: Hive) => hive.rented === true);
-      // } else if (filterOption === "nao_alugadas") {
-      //   hivesToSet = filteredHives.filter(
-      //     (hive: Hive) => hive.rented === false
-      //   );
-      // }
+
+      const currentFilter = filterOptionRef.current;
+
+      if (currentFilter === "alugadas") {
+        hivesToSet = filteredHives.filter((hive: Hive) => isHiveRented(hive));
+      } else if (currentFilter === "nao_alugadas") {
+        hivesToSet = filteredHives.filter((hive: Hive) => !isHiveRented(hive));
+      }
+
       setHives(hivesToSet);
     } catch (error) {
       console.error("Erro ao obter dados da colmeia:", error);
@@ -76,7 +102,7 @@ const Page: React.FC = () => {
     if (!user) return;
     setRefreshing(true);
     fetchHives().finally(() => setRefreshing(false));
-  }, [user, filterOption]);
+  }, [user]);
 
   const toggleInfoModal = (hive: Hive) => {
     setSelectedHive(hive);
@@ -294,6 +320,7 @@ const Page: React.FC = () => {
           <HiveInfoBanner
             key={hive.id}
             hive={hive}
+            isRented={isHiveRented(hive)}
             onDetailsPress={() => toggleInfoModal(hive)}
             onRentPress={() => {
               navigation.push("(authenticated)/rentHive", {
