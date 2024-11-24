@@ -23,9 +23,10 @@ import { Skeleton } from "moti/skeleton";
 import { setUserHive } from "@/services/apiService";
 import { useUser } from "@/app/context/UserContext";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 
 const Page = () => {
+  const navigation = useNavigation() as any;
   const [loading, setLoading] = useState(false);
   const { user } = useUser();
   const [initialLoading, setInitialLoading] = useState(true);
@@ -121,7 +122,7 @@ const Page = () => {
               uri: image,
               name: "image.jpg",
               type: "image/jpg",
-            });
+            } as any);
 
             try {
               const response = await fetch(
@@ -466,6 +467,36 @@ const Page = () => {
               onGalleryPress={pickImage}
               onCameraPress={openCamera}
             />
+            <View
+              style={[
+                {
+                  flex: 1,
+                  flexDirection: "column",
+                  backgroundColor: "#FFF",
+                  width: "95%",
+                  alignSelf: "center",
+                  borderRadius: 20,
+                  padding: 20,
+                },
+              ]}
+            >
+              <Text style={{ fontFamily: "Poppins_700Bold", fontSize: 18 }}>
+                Quer ser um prestador de serviços?
+              </Text>
+              <TouchableOpacity
+                style={[styles.addButton, defaultStyles.shadow]}
+                onPress={() => {
+                  router.push("addMyServices" as any);
+                }}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="white" size={"large"} />
+                ) : (
+                  <Text style={styles.addButtonText}>Divulgar meu serviço</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </KeyboardAwareScrollView>
         )}
       </SafeAreaView>

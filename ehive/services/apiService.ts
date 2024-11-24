@@ -222,6 +222,30 @@ export const setHiveForRental = async (rentalData: any) => {
   }
 };
 
+async function setServiceAvailability(serviceData: any): Promise<any> {
+  try {
+    const response = await fetch(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-service`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(serviceData),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
 export {
   getHivesByUserEmail,
   getUserByEmail,
@@ -231,4 +255,5 @@ export {
   deleteHiveByID,
   updateDetails,
   updateExpoTokenByEmail,
+  setServiceAvailability,
 };

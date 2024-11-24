@@ -58,6 +58,13 @@ const Layout = () => {
           ),
         }}
       />
+      <Tabs.Screen
+        name="addMyServices"
+        options={{
+          headerShown: false,
+          tabBarButton: () => null,
+        }}
+      />
     </Tabs>
   );
 };

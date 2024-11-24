@@ -1,4 +1,5 @@
 export interface Hive {
+  contracts: any;
   id: string;
   name: string;
   temperature: number;
