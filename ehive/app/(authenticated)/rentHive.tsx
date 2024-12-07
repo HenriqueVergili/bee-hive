@@ -122,6 +122,7 @@ const RentHive = () => {
           // Se precisar fazer upload da imagem
           if (image) {
             const formData = new FormData();
+            // @ts-expect-error
             formData.append("image", {
               uri: image,
               name: "image.jpg",

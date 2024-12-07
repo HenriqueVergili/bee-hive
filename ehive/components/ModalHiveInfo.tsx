@@ -43,6 +43,7 @@ const ModalComponent: React.FC<ModalProps> = ({ isVisible, onClose, hive }) => {
 
   const saveImage = async (imageSelected: any) => {
     const formData = new FormData();
+    // @ts-expect-error
     formData.append("image", {
       uri: imageSelected,
       name: "image.jpg",

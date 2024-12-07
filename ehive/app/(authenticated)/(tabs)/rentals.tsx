@@ -7,6 +7,7 @@ import {
   View,
   Text,
   Image,
+  Button,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
@@ -261,6 +262,15 @@ const HiveCard: React.FC<{ hive: HiveForRental }> = ({ hive }) => {
         {hive.renterPhone}
       </Text>
       {/* Add any other info or buttons as needed */}
+      <Button
+        title="Alugar"
+        onPress={() => {
+          console.log(
+            "Alugar colmeia, abrir o modal para selecionar por quanto tempo deseja",
+            hive.id
+          );
+        }}
+      />
     </View>
   );
 };

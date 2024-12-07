@@ -37,6 +37,7 @@ async function updateUserProfile(
     if (avatar !== "") {
       console.log("Enviando imagem de perfil");
       const formData = new FormData();
+      // @ts-expect-error
       formData.append("image", {
         uri: avatar,
         name: "image.jpg",
