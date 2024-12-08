@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import Modal from "react-native-modal";
 import DropDownPicker from "react-native-dropdown-picker";
@@ -12,13 +13,22 @@ import DropDownPicker from "react-native-dropdown-picker";
 interface ModalNewProps {
   isVisible: boolean;
   onClose: () => void;
+  email: string;
+  hiveId: string;
+  totalValueToPay: number;
 }
 
 type Step = "selectTime" | "finalizing" | "success";
 
-const ModalNewRent: React.FC<ModalNewProps> = ({ isVisible, onClose }) => {
+const ModalNewRent: React.FC<ModalNewProps> = ({
+  isVisible,
+  onClose,
+  email,
+  hiveId,
+  totalValueToPay,
+}) => {
   const [openDropdown, setOpenDropdown] = useState(false);
-  const [selectedValue, setSelectedValue] = useState(null);
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [items, setItems] = useState([
     { label: "1 mês", value: "1" },
     { label: "2 meses", value: "2" },
@@ -29,18 +39,53 @@ const ModalNewRent: React.FC<ModalNewProps> = ({ isVisible, onClose }) => {
 
   const [step, setStep] = useState<Step>("selectTime");
   const [isPaying, setIsPaying] = useState(false);
+  const [creatingContract, setCreatingContract] = useState(false);
 
   const handleContinue = () => {
     if (!selectedValue) return;
     setStep("finalizing");
   };
 
-  const handlePay = () => {
+  const handlePay = async () => {
     setIsPaying(true);
-    setTimeout(() => {
+    setTimeout(async () => {
       setIsPaying(false);
-      setStep("success");
+      // Pagamento simulado concluído, agora cria o contrato
+      await createContract();
     }, 2000);
+  };
+
+  const createContract = async () => {
+    try {
+      setCreatingContract(true);
+      const url = `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-contract/${email}`;
+      const body = {
+        expiresAfterMonthsMinimum: Number(selectedValue),
+        type: "BEE_HIVE",
+        totalValueToPay,
+        hiveId,
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Erro ao criar contrato: ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log("Contrato criado com sucesso:", data);
+      setStep("success");
+    } catch (error: any) {
+      Alert.alert("Erro", error.message);
+      setStep("finalizing"); // Volta para o passo finalizando se erro
+    } finally {
+      setCreatingContract(false);
+    }
   };
 
   return (
@@ -83,7 +128,7 @@ const ModalNewRent: React.FC<ModalNewProps> = ({ isVisible, onClose }) => {
           </>
         )}
 
-        {step === "finalizing" && (
+        {step === "finalizing" && !creatingContract && (
           <>
             <Text style={styles.title}>Finalizando</Text>
             <Text style={styles.message}>
@@ -114,11 +159,18 @@ const ModalNewRent: React.FC<ModalNewProps> = ({ isVisible, onClose }) => {
           </>
         )}
 
+        {step === "finalizing" && creatingContract && (
+          <View style={{ alignItems: "center" }}>
+            <Text style={styles.message}>Criando contrato, aguarde...</Text>
+            <ActivityIndicator size="large" color="#000" />
+          </View>
+        )}
+
         {step === "success" && (
           <>
             <Text style={styles.title}>Finalizado</Text>
             <Text style={styles.successText}>
-              Pagamento realizado com sucesso!
+              Pagamento realizado e contrato criado com sucesso!
             </Text>
             <TouchableOpacity style={styles.closeButton} onPress={onClose}>
               <Text style={styles.closeButtonText}>Fechar</Text>
