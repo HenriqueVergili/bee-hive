@@ -27,7 +27,7 @@ const Layout = () => {
         options={{
           title: "Aluguel",
           tabBarIcon: ({ size, color }) => (
-            <Ionicons name="water" size={size} color={color} />
+            <Ionicons name="albums" size={28} color={color} />
           ),
         }}
       />
