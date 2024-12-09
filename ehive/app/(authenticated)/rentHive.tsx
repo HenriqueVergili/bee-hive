@@ -114,6 +114,7 @@ const RentHive = () => {
         totalValueToPay: parseFloat(price),
         type: "BEE_HIVE",
         expiresAfterMonthsMinimum: parseInt(rentalDuration),
+        title: name,
       };
 
       await setHiveForRental(rentalData, user?.email)

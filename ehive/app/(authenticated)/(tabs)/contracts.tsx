@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
   },
   acceptButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#FFB300",
     padding: 10,
     borderRadius: 10,
     width: "48%",

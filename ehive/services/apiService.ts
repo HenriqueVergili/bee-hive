@@ -201,8 +201,8 @@ async function updateExpoTokenByEmail(
 
 export const setHiveForRental = async (rentalData: any, email: string) => {
   try {
-    console.log("rentalData", rentalData);
-    console.log("email", email);
+    // console.log("rentalData", rentalData);
+    // console.log("email", email);
 
     const response = await axios.post(
       `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-contract/${email}`,
