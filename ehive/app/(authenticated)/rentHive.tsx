@@ -31,6 +31,7 @@ const RentHive = () => {
   const [id, setId] = useState("");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [phone, setPhone] = useState("");
   const [rentalDuration, setRentalDuration] = useState(null);
   const [image, setImage] = useState<string | null>(null);
   const [openDropdown, setOpenDropdown] = useState(false);
@@ -98,7 +99,7 @@ const RentHive = () => {
 
   const publishRental = async () => {
     setLoading(true);
-    if (!id || !name || !price || !rentalDuration) {
+    if (!id || !name || !price || !rentalDuration || !phone) {
       Alert.alert("Erro", "Preencha todos os campos antes de continuar");
       setLoading(false);
       return;
@@ -115,6 +116,7 @@ const RentHive = () => {
         type: "BEE_HIVE",
         expiresAfterMonthsMinimum: parseInt(rentalDuration),
         title: name,
+        lessorPhone: phone,
       };
 
       await setHiveForRental(rentalData, user?.email)
@@ -208,6 +210,18 @@ const RentHive = () => {
                   placeholderTextColor="#606060"
                   onChangeText={(text) => setPrice(text)}
                   value={price}
+                  keyboardType="numeric"
+                  style={styles.textInput}
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Telefone para Contato</Text>
+                <TextInput
+                  placeholder="Seu número de telefone"
+                  placeholderTextColor="#606060"
+                  onChangeText={(text) => setPhone(text)}
+                  value={phone}
                   keyboardType="numeric"
                   style={styles.textInput}
                 />

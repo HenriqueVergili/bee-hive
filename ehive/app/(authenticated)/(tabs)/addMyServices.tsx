@@ -74,6 +74,7 @@ const AddMyServices = () => {
       type: "SERVICE",
       totalValueToPay: Number(pricePerHour),
       lessorPhone: "19971621181",
+      title: "Serviço de Manutenção de Colmeias",
     };
 
     const response = await fetch(url, {
