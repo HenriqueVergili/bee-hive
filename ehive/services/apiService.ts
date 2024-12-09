@@ -1,3 +1,4 @@
+import axios from "axios";
 import { Alert } from "react-native";
 
 async function getHivesByUserEmail(email: string): Promise<any> {
@@ -198,27 +199,21 @@ async function updateExpoTokenByEmail(
   }
 }
 
-export const setHiveForRental = async (rentalData: any) => {
+export const setHiveForRental = async (rentalData: any, email: string) => {
   try {
-    //TODO: CRIAR A FUNÇÃO REAL, ESSA AQ É SÓ UM EXEMPLO N SEI COMO ESTÁ NO BACKEND TEM QUE INTEGRAR
-    const response = await fetch(
-      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-rental`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(rentalData),
-      }
+    console.log("rentalData", rentalData);
+    console.log("email", email);
+
+    const response = await axios.post(
+      `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-contract/${email}`,
+      rentalData
     );
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    console.log("response", response.data);
 
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
+    console.error("Erro ao obter dados do servidor:", JSON.stringify(error));
     throw error;
   }
 };

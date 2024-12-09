@@ -14,19 +14,37 @@ import React, { useState, useEffect } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
 import { defaultStyles } from "@/constants/Styles";
-import { setServiceAvailability } from "@/services/apiService";
 import { useUser } from "@/app/context/UserContext";
 import { useRouter } from "expo-router";
+import Modal from "react-native-modal";
+import DropDownPicker from "react-native-dropdown-picker";
+
+type Step = "selectTime" | "finalizing" | "success";
 
 const AddMyServices = () => {
-  const [loading, setLoading] = useState(false);
   const { user } = useUser();
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [pricePerHour, setPricePerHour] = useState("");
   const router = useRouter();
 
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [pricePerHour, setPricePerHour] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  // Estados do modal
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [step, setStep] = useState<Step>("selectTime");
+  const [openDropdown, setOpenDropdown] = useState(false);
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
+  const [items, setItems] = useState([
+    { label: "1 mês", value: "1" },
+    { label: "2 meses", value: "2" },
+    { label: "3 meses", value: "3" },
+    { label: "6 meses", value: "6" },
+    { label: "12 meses", value: "12" },
+  ]);
+
+  const [isPaying, setIsPublishing] = useState(false);
+
   useEffect(() => {
-    // Qualquer ação de carregamento inicial
     setInitialLoading(false);
   }, []);
 
@@ -34,38 +52,52 @@ const AddMyServices = () => {
     Keyboard.dismiss();
   };
 
+  // Simplesmente abre o modal ao clicar em publicar, sem fazer chamada de API
   const publishService = async () => {
-    setLoading(true);
     if (!pricePerHour) {
       Alert.alert("Erro", "Por favor, insira o valor por hora");
-      setLoading(false);
       return;
     }
-    try {
-      if (!user) {
-        throw new Error("Usuário não autenticado");
-      }
+    setModalVisible(true);
+  };
 
-      const serviceData = {
-        userId: user.id,
-        pricePerHour: parseFloat(pricePerHour),
-      };
+  const handleContinue = () => {
+    if (!selectedValue) return;
+    setStep("finalizing");
+  };
 
-      await setServiceAvailability(serviceData)
-        .then(() => {
-          Alert.alert("Sucesso", "Serviço publicado com sucesso");
-          router.push("/(authenticated)/(tabs)/home");
-        })
-        .catch((error: any) => {
-          Alert.alert("Erro", `Erro ao publicar serviço: ${error}`);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    } catch (error) {
-      Alert.alert("Erro", `Erro ao publicar serviço: ${error}`);
-      setLoading(false);
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    const url = `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-contract/${user?.email}`;
+    const body = {
+      expiresAfterMonthsMinimum: Number(selectedValue),
+      type: "SERVICE",
+      totalValueToPay: Number(pricePerHour),
+      lessorPhone: "19971621181",
+    };
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Erro ao criar contrato:", errorText);
+      throw new Error(`Erro ao criar contrato: ${errorText}`);
     }
+
+    const data = await response.json();
+    console.log("Contrato criado com sucesso:", data);
+    setStep("success");
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setStep("selectTime");
+    setSelectedValue(null);
+    router.push("/(authenticated)/(tabs)/home");
   };
 
   return (
@@ -132,6 +164,102 @@ const AddMyServices = () => {
             <View style={{ height: 20 }}></View>
           </View>
         )}
+
+        {/* Modal com os steps */}
+        <Modal
+          isVisible={isModalVisible}
+          onBackdropPress={closeModal}
+          animationIn="zoomIn"
+          animationOut="zoomOut"
+        >
+          <View style={modalStyles.modalContainer}>
+            {step === "selectTime" && (
+              <>
+                <Text style={modalStyles.title}>Quase lá</Text>
+                <Text style={modalStyles.message}>
+                  Agora selecione o tempo que pretende oferecer o serviço:
+                </Text>
+
+                <DropDownPicker
+                  open={openDropdown}
+                  value={selectedValue}
+                  items={items}
+                  setOpen={setOpenDropdown}
+                  setValue={setSelectedValue}
+                  setItems={setItems}
+                  placeholder="Selecione uma opção"
+                  style={modalStyles.dropdown}
+                />
+
+                <TouchableOpacity
+                  style={[
+                    modalStyles.actionButton,
+                    { backgroundColor: "#FFB300" },
+                  ]}
+                  onPress={handleContinue}
+                  disabled={!selectedValue}
+                >
+                  <Text style={modalStyles.actionButtonText}>Continuar</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={modalStyles.closeButton}
+                  onPress={closeModal}
+                >
+                  <Text style={modalStyles.closeButtonText}>Fechar</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            {step === "finalizing" && (
+              <>
+                <Text style={modalStyles.title}>Finalizando</Text>
+                <Text style={modalStyles.message}>
+                  Você está finalizando a criação do seu serviço. Assim que
+                  confirmar estará publicado.
+                </Text>
+
+                <TouchableOpacity
+                  style={[
+                    modalStyles.actionButton,
+                    { backgroundColor: "#FFB300" },
+                  ]}
+                  onPress={handlePublish}
+                  disabled={isPaying}
+                >
+                  {isPaying ? (
+                    <ActivityIndicator color="#FFF" />
+                  ) : (
+                    <Text style={modalStyles.actionButtonText}>Confirmar</Text>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={modalStyles.closeButton}
+                  onPress={closeModal}
+                  disabled={isPaying}
+                >
+                  <Text style={modalStyles.closeButtonText}>Fechar</Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            {step === "success" && (
+              <>
+                <Text style={modalStyles.title}>Finalizado</Text>
+                <Text style={modalStyles.successText}>
+                  Anúncio realizado com sucesso!
+                </Text>
+                <TouchableOpacity
+                  style={modalStyles.closeButton}
+                  onPress={closeModal}
+                >
+                  <Text style={modalStyles.closeButtonText}>Fechar</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </Modal>
       </SafeAreaView>
     </TouchableWithoutFeedback>
   );
@@ -194,6 +322,65 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginTop: 2,
     fontFamily: "Poppins_900Black",
+  },
+});
+
+const modalStyles = StyleSheet.create({
+  modalContainer: {
+    backgroundColor: "#FFF",
+    padding: 20,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 22,
+    fontFamily: "Poppins_700Bold",
+    marginBottom: 10,
+    textAlign: "center",
+  },
+  message: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  dropdown: {
+    backgroundColor: "#F3F3F3",
+    width: "100%",
+    marginBottom: 20,
+    borderRadius: 10,
+    borderWidth: 0,
+  },
+  actionButton: {
+    padding: 10,
+    borderRadius: 10,
+    width: "100%",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  actionButtonText: {
+    fontFamily: "Poppins_600SemiBold",
+    color: "#FFF",
+    fontSize: 16,
+  },
+  closeButton: {
+    backgroundColor: "#CCC",
+    padding: 10,
+    borderRadius: 10,
+    width: "100%",
+    alignItems: "center",
+  },
+  closeButtonText: {
+    fontFamily: "Poppins_600SemiBold",
+    color: "#333",
+    fontSize: 16,
+  },
+  successText: {
+    fontFamily: "Poppins_600SemiBold",
+    fontSize: 18,
+    color: "green",
+    marginBottom: 20,
+    textAlign: "center",
   },
 });
 

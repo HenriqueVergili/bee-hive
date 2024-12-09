@@ -18,10 +18,11 @@ import DropDownPicker from "react-native-dropdown-picker";
 import * as ImagePicker from "expo-image-picker";
 import { defaultStyles } from "@/constants/Styles";
 import ImagePickerModal from "@/components/ImagePickerModal";
-import { setHiveForRental } from "@/services/apiService"; // TODO: PRECISA IMPLEMENTAR
+import { setHiveForRental } from "@/services/apiService";
 import { useUser } from "@/app/context/UserContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import HeaderBanner from "@/components/HeaderBanner";
 
 const RentHive = () => {
   const [loading, setLoading] = useState(false);
@@ -110,14 +111,12 @@ const RentHive = () => {
       // Preparar os dados do anúncio
       const rentalData = {
         hiveId: id,
-        name,
-        price: parseFloat(price),
-        rentalDuration,
-        image,
-        userId: user.id,
+        totalValueToPay: parseFloat(price),
+        type: "BEE_HIVE",
+        expiresAfterMonthsMinimum: parseInt(rentalDuration),
       };
 
-      await setHiveForRental(rentalData)
+      await setHiveForRental(rentalData, user?.email)
         .then(async (data) => {
           // Se precisar fazer upload da imagem
           if (image) {
@@ -131,7 +130,7 @@ const RentHive = () => {
 
             try {
               const response = await fetch(
-                `ROTA PARA UPLOAD DE IMAGEM`, // TODO: IMPLEMENTAR
+                `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-add-image-to-contract/${data.id}`, // TODO: IMPLEMENTAR
                 {
                   method: "POST",
                   body: formData,
@@ -170,7 +169,7 @@ const RentHive = () => {
   return (
     <TouchableWithoutFeedback onPress={dismissKeyboard}>
       <SafeAreaView style={styles.container}>
-        <MainHeader title="Criar Anúncio de Locação" />
+        <HeaderBanner title="Criar Anúncio de Locação" />
         {initialLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#FFF" />

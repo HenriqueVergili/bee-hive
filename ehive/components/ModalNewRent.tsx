@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -14,8 +14,9 @@ interface ModalNewProps {
   isVisible: boolean;
   onClose: () => void;
   email: string;
-  hiveId: string;
+  hiveId: string; // ID do contrato
   totalValueToPay: number;
+  expiresAfterMonthsMinimum: number;
 }
 
 type Step = "selectTime" | "finalizing" | "success";
@@ -26,20 +27,42 @@ const ModalNewRent: React.FC<ModalNewProps> = ({
   email,
   hiveId,
   totalValueToPay,
+  expiresAfterMonthsMinimum,
 }) => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
-  const [items, setItems] = useState([
+
+  // Opções base
+  const baseItems = [
     { label: "1 mês", value: "1" },
     { label: "2 meses", value: "2" },
     { label: "3 meses", value: "3" },
     { label: "6 meses", value: "6" },
     { label: "12 meses", value: "12" },
-  ]);
+  ];
+
+  // Filtrar opções para atender ao mínimo
+  const filteredItems = baseItems.filter(
+    (item) => Number(item.value) >= expiresAfterMonthsMinimum
+  );
+
+  const [items, setItems] = useState(filteredItems);
 
   const [step, setStep] = useState<Step>("selectTime");
   const [isPaying, setIsPaying] = useState(false);
   const [creatingContract, setCreatingContract] = useState(false);
+
+  useEffect(() => {
+    // Se o modal abrir novamente, resetar steps e states
+    if (isVisible) {
+      setStep("selectTime");
+      setSelectedValue(null);
+      setIsPaying(false);
+      setCreatingContract(false);
+      setItems(filteredItems);
+      setOpenDropdown(false);
+    }
+  }, [isVisible]);
 
   const handleContinue = () => {
     if (!selectedValue) return;
@@ -47,42 +70,46 @@ const ModalNewRent: React.FC<ModalNewProps> = ({
   };
 
   const handlePay = async () => {
+    if (!selectedValue) return;
     setIsPaying(true);
+
+    // Simula pagamento
     setTimeout(async () => {
       setIsPaying(false);
-      // Pagamento simulado concluído, agora cria o contrato
-      await createContract();
+      // Pagamento concluído, agora aceita o contrato.
+      await acceptContract();
     }, 2000);
   };
 
-  const createContract = async () => {
+  const acceptContract = async () => {
+    if (!email || !hiveId) {
+      Alert.alert("Erro", "Informações insuficientes para aceitar contrato.");
+      return;
+    }
+
     try {
       setCreatingContract(true);
-      const url = `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-create-contract/${email}`;
-      const body = {
-        expiresAfterMonthsMinimum: Number(selectedValue),
-        type: "BEE_HIVE",
-        totalValueToPay,
-        hiveId,
-      };
+      const url = `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-accept-contract/${email}/${hiveId}`;
+      const body = { expiresAfterMonths: Number(selectedValue) };
 
       const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(body),
       });
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Erro ao criar contrato: ${errorText}`);
+        throw new Error(`Erro ao aceitar contrato: ${errorText}`);
       }
 
-      const data = await response.json();
-      console.log("Contrato criado com sucesso:", data);
+      // Contrato aceito com sucesso
       setStep("success");
     } catch (error: any) {
       Alert.alert("Erro", error.message);
-      setStep("finalizing"); // Volta para o passo finalizando se erro
+      setStep("finalizing"); // Volta para a etapa finalizando caso queira tentar novamente
     } finally {
       setCreatingContract(false);
     }
@@ -100,27 +127,36 @@ const ModalNewRent: React.FC<ModalNewProps> = ({
           <>
             <Text style={styles.title}>Quase lá</Text>
             <Text style={styles.message}>
-              Agora selecione o tempo que pretende ficar com as colméias:
+              Agora selecione o tempo que pretende utilizar o serviço/colmeia:
             </Text>
 
-            <DropDownPicker
-              open={openDropdown}
-              value={selectedValue}
-              items={items}
-              setOpen={setOpenDropdown}
-              setValue={setSelectedValue}
-              setItems={setItems}
-              placeholder="Selecione uma opção"
-              style={styles.dropdown}
-            />
+            {items.length > 0 ? (
+              <>
+                <DropDownPicker
+                  open={openDropdown}
+                  value={selectedValue}
+                  items={items}
+                  setOpen={setOpenDropdown}
+                  setValue={setSelectedValue}
+                  setItems={setItems}
+                  placeholder="Selecione uma opção"
+                  style={styles.dropdown}
+                />
 
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: "#25D366" }]}
-              onPress={handleContinue}
-              disabled={!selectedValue}
-            >
-              <Text style={styles.actionButtonText}>Continuar</Text>
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionButton, { backgroundColor: "#FFB300" }]}
+                  onPress={handleContinue}
+                  disabled={!selectedValue}
+                >
+                  <Text style={styles.actionButtonText}>Continuar</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <Text style={styles.noOptionsText}>
+                Não há opções disponíveis que atendam ao mínimo de{" "}
+                {expiresAfterMonthsMinimum} meses.
+              </Text>
+            )}
 
             <TouchableOpacity style={styles.closeButton} onPress={onClose}>
               <Text style={styles.closeButtonText}>Fechar</Text>
@@ -138,7 +174,7 @@ const ModalNewRent: React.FC<ModalNewProps> = ({
             </Text>
 
             <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: "#25D366" }]}
+              style={[styles.actionButton, { backgroundColor: "#FFB300" }]}
               onPress={handlePay}
               disabled={isPaying}
             >
@@ -238,6 +274,13 @@ const styles = StyleSheet.create({
     color: "green",
     marginBottom: 20,
     textAlign: "center",
+  },
+  noOptionsText: {
+    fontFamily: "Poppins_400Regular",
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 20,
+    color: "red",
   },
 });
 

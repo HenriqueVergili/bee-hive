@@ -3,11 +3,9 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
   Text,
   Image,
-  Button,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
@@ -15,89 +13,102 @@ import { router } from "expo-router";
 import { Skeleton } from "moti/skeleton";
 import { StatusBar } from "expo-status-bar";
 import { defaultStyles } from "@/constants/Styles";
-import { HiveForRental } from "@/types/HiveForRental";
+import { useUser } from "@/app/context/UserContext";
+import ModalNewRent from "@/components/ModalNewRent";
+import { TouchableOpacity } from "react-native-gesture-handler";
+
+interface HiveForRental {
+  id: string;
+  name: string;
+  temperature?: number;
+  humidity?: number;
+  sound?: number;
+  weight?: number;
+  latitude?: number;
+  longitude?: number;
+  imageUrl?: string;
+  details?: string;
+  beeType?: string;
+  price?: number;
+  rentalDuration?: string;
+  location?: string;
+  renterEmail?: string;
+  renterPhone?: string;
+  expiresAfterMonthsMinimum: number;
+  acceptedByLessee: boolean;
+  type: "BEE_HIVE" | "SERVICE"; // Adicionado para diferenciar o tipo
+}
 
 const Page: React.FC = () => {
+  const { user } = useUser();
   const [loading, setLoading] = useState(true);
   const [hives, setHives] = useState<HiveForRental[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [selectedHive, setSelectedHive] = useState<HiveForRental | null>(null);
+
   const title = `Locação de Colmeias!`;
 
-  // Mockado para simular dados de colmeias
-  const mockedRentals: HiveForRental[] = [
-    {
-      id: "1",
-      name: "Colmeia São Paulo",
-      temperature: 25,
-      humidity: 60,
-      sound: 70,
-      weight: 5000,
-      latitude: -23.5505,
-      longitude: -46.6333,
-      imageUrl:
-        "https://img.freepik.com/fotos-premium/apicultor-esta-trabalhando-com-abelhas-e-colmeias-no-conceito-de-apicultura-apiario_255667-33204.jpg",
-      details: "Colmeia em excelente estado, ideal para produção de mel.",
-      beeType: "Apis mellifera",
-      price: 100,
-      rentalDuration: "1 mês",
-      location: "São Paulo",
-      renterEmail: "usuario1@example.com",
-      renterPhone: "15 99674-8132",
-    },
-    {
-      id: "2",
-      name: "Colmeia Rio de Janeiro",
-      temperature: 28,
-      humidity: 55,
-      sound: 65,
-      weight: 4800,
-      imageUrl:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1hv-a7jjjucb3Dbhq_NMXAHgT4N-atz7Z6A&s",
-      details: "Colmeia com alta produtividade, perfeita para iniciantes.",
-      beeType: "Melipona scutellaris",
-      price: 80,
-      rentalDuration: "2 semanas",
-      location: "Rio de Janeiro",
-      renterEmail: "usuario2@example.com",
-      renterPhone: "24 98541-3722",
-    },
-    {
-      id: "3",
-      name: "Colmeia Belo Horizonte",
-      temperature: 24,
-      humidity: 58,
-      sound: 72,
-      weight: 5100,
-      imageUrl:
-        "https://img.freepik.com/fotos-premium/apicultor-cuidando-de-colmeias-no-apiario_506134-10169.jpg",
-      details:
-        "Colmeia robusta, com excelentes condições para produção contínua.",
-      beeType: "Trigona spinipes",
-      price: 50,
-      rentalDuration: "3 meses",
-      location: "Belo Horizonte",
-      renterEmail: "usuario3@example.com",
-      renterPhone: "31 99663-9991",
-    },
-    // Adicione mais locações mockadas conforme necessário
-  ];
+  const fetchHives = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(
+        "https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-contracts"
+      );
+      if (!response.ok) {
+        throw new Error(`Erro ao buscar contratos: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const mappedHives: HiveForRental[] = data.map((contract: any) => {
+        const isHive = contract.type === "BEE_HIVE";
+
+        return {
+          id: contract.id,
+          name: isHive
+            ? contract.hive?.name ?? "Colmeia sem nome"
+            : contract.title ?? "Serviço de Cuidador",
+          imageUrl: isHive
+            ? contract.hive?.imageUrl || null
+            : contract.imageUrl || null,
+          beeType: isHive ? contract.hive?.beeSpecies?.name : undefined,
+          details: isHive ? contract.hive?.details ?? "" : "",
+          price: contract.totalValueToPay,
+          rentalDuration: contract.expiresAfterMonthsMinimum
+            ? contract.expiresAfterMonthsMinimum + " meses"
+            : "Não especificado",
+          location: isHive
+            ? contract.hive?.address
+              ? `${contract.hive.address.city}, ${contract.hive.address.state}`
+              : "Localização não informada"
+            : "Localização não aplicável",
+          latitude: isHive ? contract.hive?.address?.latitude : undefined,
+          longitude: isHive ? contract.hive?.address?.longitude : undefined,
+          renterEmail: contract.lessorEmail,
+          renterPhone: contract.lessorPhone,
+          expiresAfterMonthsMinimum: contract.expiresAfterMonthsMinimum || 1,
+          acceptedByLessee: contract.acceptedByLessee || false,
+          type: contract.type, // BEE_HIVE ou SERVICE
+        };
+      });
+
+      setHives(mappedHives);
+    } catch (error: any) {
+      console.error(error);
+      setHives([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulate data fetching
-    setTimeout(() => {
-      setHives(mockedRentals);
-      setLoading(false);
-    }, 2000);
+    fetchHives();
   }, []);
 
   function onRefresh() {
     setRefreshing(true);
-    // Simulate refreshing data
-    setTimeout(() => {
-      setHives(mockedRentals); // In real case, fetch new data
-      setRefreshing(false);
-    }, 2000);
+    fetchHives().finally(() => setRefreshing(false));
   }
 
   if (loading) {
@@ -106,10 +117,7 @@ const Page: React.FC = () => {
         <MainHeader title={"E-Hive"} />
         <ScrollView
           contentInsetAdjustmentBehavior="always"
-          style={{
-            width: "85%",
-            alignSelf: "center",
-          }}
+          style={{ width: "85%", alignSelf: "center" }}
         >
           <View style={{ height: 20 }} />
           <Skeleton width={"100%"} height={380} colorMode="light" />
@@ -137,10 +145,7 @@ const Page: React.FC = () => {
               colors={["black"]}
             />
           }
-          style={{
-            width: "85%",
-            alignSelf: "center",
-          }}
+          style={{ width: "85%", alignSelf: "center" }}
         >
           <View style={{ height: 20 }} />
           <View
@@ -161,7 +166,7 @@ const Page: React.FC = () => {
                 fontFamily: "Poppins_700Bold",
               }}
             >
-              Você ainda não possui colmeias cadastradas.
+              Não há anúncios disponíveis no momento.
             </Text>
             <Text
               style={{
@@ -171,26 +176,23 @@ const Page: React.FC = () => {
                 fontFamily: "Poppins_400Regular",
               }}
             >
-              Clique no botão abaixo para adicionar uma nova colmeia.
+              Puxe para baixo para atualizar ou volte mais tarde.
             </Text>
-            <View style={{ height: 20 }} />
-            <TouchableOpacity
-              style={[
-                defaultStyles.button,
-                defaultStyles.shadow,
-                { width: "90%", alignSelf: "center" },
-              ]}
-              onPress={() => {
-                router.push("/(authenticated)/(tabs)/addHive");
-              }}
-            >
-              <Text style={styles.buttonText}>Adicionar colmeia</Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
       </SafeAreaView>
     );
   }
+
+  const openModal = (hive: HiveForRental) => {
+    setSelectedHive(hive);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setSelectedHive(null);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -208,9 +210,124 @@ const Page: React.FC = () => {
       >
         <MainHeader title={title} />
         <View style={styles.hiveList}>
-          {hives.map((hive) => (
-            <HiveCard key={hive.id} hive={hive} />
-          ))}
+          {hives.map((hive) => {
+            const isHive = hive.type === "BEE_HIVE";
+
+            return (
+              <View key={hive.id} style={styles.card}>
+                {hive.imageUrl ? (
+                  <Image
+                    source={{ uri: hive.imageUrl }}
+                    style={styles.cardImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.cardImage,
+                      {
+                        backgroundColor: "#ccc",
+                        justifyContent: "center",
+                        alignItems: "center",
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        color: "#333",
+                        fontFamily: "Poppins_400Regular",
+                      }}
+                    >
+                      Sem imagem
+                    </Text>
+                  </View>
+                )}
+                <Text style={styles.cardTitle}>
+                  {isHive
+                    ? hive.beeType || "Espécie não informada"
+                    : hive.name || "Serviço de Cuidador"}
+                </Text>
+                <Text style={styles.priceText}>
+                  R${hive.price}/{isHive ? "Colméia" : "Serviço"}
+                </Text>
+
+                {isHive ? (
+                  <>
+                    <Text style={styles.cardText}>
+                      <Text style={{ fontWeight: "bold" }}>Tempo mínimo:</Text>{" "}
+                      {hive.rentalDuration}
+                    </Text>
+                    <Text
+                      style={styles.cardText}
+                      onPress={() => {
+                        if (hive.latitude && hive.longitude) {
+                          router.push({
+                            pathname: "/(authenticated)/mapLocation",
+                            params: {
+                              latitude: hive.latitude.toString(),
+                              longitude: hive.longitude.toString(),
+                            },
+                          });
+                        } else {
+                          alert("Localização não disponível.");
+                        }
+                      }}
+                    >
+                      <Text style={{ fontWeight: "bold" }}>Localização:</Text>{" "}
+                      {hive.location}
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={styles.cardText}>
+                    Este é um anúncio de serviço de cuidador de colmeias. Entre
+                    em contato para detalhes.
+                  </Text>
+                )}
+
+                <Text style={styles.cardText}>
+                  <Text style={{ fontWeight: "bold" }}>Contatos:</Text>
+                  {"\n"}
+                  {hive.renterEmail || "Email não disponível"} {"\n"}
+                  {hive.renterPhone || "Telefone não disponível"}
+                </Text>
+
+                {/* Se o contrato já foi aceito pelo lessee, exibir mensagem, senão o botão Alugar */}
+                {hive.acceptedByLessee ? (
+                  <Text
+                    style={[
+                      styles.cardText,
+                      { fontWeight: "bold", color: "blue", marginTop: 10 },
+                    ]}
+                  >
+                    Aguardando aceite do locador...
+                  </Text>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      openModal(hive);
+                    }}
+                    style={[
+                      defaultStyles.button,
+                      { backgroundColor: "#FFB300", marginTop: 10 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.cardText,
+                        {
+                          fontWeight: "bold",
+                          color: "#fff",
+                          textAlign: "center",
+                        },
+                      ]}
+                    >
+                      {isHive ? "Alugar" : "Contratar Serviço"}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            );
+          })}
         </View>
         <View style={{ height: 55 }} />
       </ScrollView>
@@ -223,55 +340,18 @@ const Page: React.FC = () => {
         hideTransitionAnimation={"fade"}
         networkActivityIndicatorVisible={false}
       />
-    </SafeAreaView>
-  );
-};
 
-const HiveCard: React.FC<{ hive: HiveForRental }> = ({ hive }) => {
-  return (
-    <View style={styles.card}>
-      {/* Adicionar imagem no topo do card */}
-      <Image
-        source={{ uri: hive.imageUrl }} // Usando a URL da imagem do objeto hive
-        style={styles.cardImage} // Aplicar estilo para cobrir horizontalmente
-      />
-      <Text style={styles.cardTitle}>{hive.beeType}</Text>
-      <Text style={styles.priceText}>R${hive.price}/Colméia</Text>
-      <Text style={styles.cardText}>
-        <Text style={{ fontWeight: "bold" }}>Tempo mínimo:</Text>{" "}
-        {hive.rentalDuration}
-      </Text>
-      <Text
-        style={styles.cardText}
-        onPress={() => {
-          router.push({
-            pathname: "/(authenticated)/mapLocation",
-            params: {
-              latitude: hive.latitude?.toString(),
-              longitude: hive.longitude?.toString(),
-            },
-          });
-        }}
-      >
-        <Text style={{ fontWeight: "bold" }}>Localização:</Text> {hive.location}
-      </Text>
-      <Text style={styles.cardText}>
-        <Text style={{ fontWeight: "bold" }}>Contatos:</Text>
-        {"\n"}
-        {hive.renterEmail} {"\n"}
-        {hive.renterPhone}
-      </Text>
-      {/* Add any other info or buttons as needed */}
-      <Button
-        title="Alugar"
-        onPress={() => {
-          console.log(
-            "Alugar colmeia, abrir o modal para selecionar por quanto tempo deseja",
-            hive.id
-          );
-        }}
-      />
-    </View>
+      {selectedHive && (
+        <ModalNewRent
+          isVisible={isModalVisible}
+          onClose={closeModal}
+          email={user?.email ?? ""}
+          hiveId={selectedHive.id}
+          totalValueToPay={selectedHive.price ?? 0}
+          expiresAfterMonthsMinimum={selectedHive.expiresAfterMonthsMinimum}
+        />
+      )}
+    </SafeAreaView>
   );
 };
 
@@ -297,12 +377,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     marginBottom: 20,
-    // Shadow for iOS
+    // Sombra para iOS
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
-    // Elevation for Android
+    // Elevação para Android
     elevation: 3,
   },
   cardImage: {
@@ -322,7 +402,6 @@ const styles = StyleSheet.create({
   cardText: {
     fontSize: 16,
     fontFamily: "Poppins_400Regular",
-    marginBottom: 5,
   },
   priceText: {
     fontSize: 18,

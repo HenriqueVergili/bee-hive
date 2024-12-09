@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   View,
   Text,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MainHeader from "@/components/MainHeader";
@@ -13,17 +15,35 @@ import { Skeleton } from "moti/skeleton";
 import { StatusBar } from "expo-status-bar";
 import { defaultStyles } from "@/constants/Styles";
 import ModalAcceptContract from "@/components/ModalAcceptContract";
+import { useUser } from "@/app/context/UserContext";
+
+interface ApiContract {
+  lessee: any;
+  id: string;
+  type: "BEE_HIVE" | "SERVICE";
+  expiresAfterMonths: number | null;
+  expiresAfterMonthsMinimum: number;
+  lessorId: string;
+  acceptedByLessor: boolean;
+  lesseeId: string | null;
+  acceptedByLessee: boolean;
+  totalValueToPay: number;
+  // demais campos omitidos
+}
 
 interface Contract {
   id: string;
   type: "Aluguel" | "Serviço";
   description: string;
   product: string;
-  requesterEmail: string;
-  requesterPhone: string;
+  requesterEmail?: string;
+  requesterPhone?: string;
+  acceptedByLessor: boolean;
+  acceptedByLessee: boolean;
 }
 
 const Page: React.FC = () => {
+  const { user } = useUser();
   const [loading, setLoading] = useState(true);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -33,50 +53,164 @@ const Page: React.FC = () => {
     null
   );
 
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  // armazena o ID do contrato que está sendo aceito ou recusado, para mostrar ActivityIndicator
+
   const title = "Contratos Pendentes";
 
-  const mockedContracts: Contract[] = [
-    {
-      id: "1",
-      type: "Aluguel",
-      description: "João deseja alugar:",
-      product: "Apiário A por 2 meses",
-      requesterEmail: "joao@example.com",
-      requesterPhone: "+5511987654321",
-    },
-    {
-      id: "2",
-      type: "Serviço",
-      description: "Maria deseja te contratar:",
-      product: "Cuidar de 1 apiário durante 3 meses",
-      requesterEmail: "maria@example.com",
-      requesterPhone: "+5521998765432",
-    },
-  ];
-
   useEffect(() => {
-    // Simula a busca de contratos
-    setTimeout(() => {
-      setContracts(mockedContracts);
+    if (!user || !user.email) {
+      Alert.alert("Erro", "Usuário não autenticado ou sem email");
       setLoading(false);
-    }, 2000);
-  }, []);
+      return;
+    }
+    fetchContracts();
+  }, [user]);
+
+  const generatePhoneNumber = () => {
+    const ddd = "+55";
+    const areaCode = Math.floor(Math.random() * (99 - 11 + 1)) + 11; // DDD entre 11 e 99
+    const prefix = Math.floor(Math.random() * (99999 - 90000 + 1)) + 90000; // Prefixo 90000-99999
+    const suffix = Math.floor(Math.random() * (9999 - 1000 + 1)) + 1000; // Sufixo 1000-9999
+    return `${ddd}${areaCode}${prefix}${suffix}`;
+  };
+
+  const fetchContracts = async () => {
+    if (!user || !user.email) return;
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-get-contracts-by-user-email/${user.email}`
+      );
+
+      if (response.status === 404) {
+        // Não encontrou contratos
+        setContracts([]);
+        setLoading(false);
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Erro ao buscar contratos: ${await response.text()}`);
+      }
+
+      const data: ApiContract[] = await response.json();
+      // Mapear para a interface Contract do frontend
+      const mappedContracts: Contract[] = data.map((c) => ({
+        id: c.id,
+        type: c.type === "BEE_HIVE" ? "Aluguel" : "Serviço",
+        description:
+          c.type === "BEE_HIVE"
+            ? "Um usuário deseja alugar sua colmeia:"
+            : "Um usuário deseja contratar seus serviços:",
+        product: `Valor total: R$ ${c.totalValueToPay}\nMínimo: ${c.expiresAfterMonthsMinimum} meses`,
+        requesterEmail: c.lessee?.email || "",
+        requesterPhone: generatePhoneNumber(),
+        acceptedByLessor: c.acceptedByLessor,
+        acceptedByLessee: c.acceptedByLessee,
+      }));
+
+      // Filtramos os contratos para mostrar apenas os que ainda estão pendentes de aceite do locador
+      // ou se quiser mostrar também os que já estão aceitos por ambos (em andamento), pode deixar
+      const filteredContracts = mappedContracts.filter((c) => {
+        // Se já aceito por ambos, podemos mostrar como "Em andamento"
+        // Se aceito pelo lessee mas não pelo lessor: pendente
+        // Se não aceito pelo lessee, nem mostra.
+        if (!c.acceptedByLessee && !c.acceptedByLessor) {
+          // não aceita pelo lessee, nem mostramos
+          return false;
+        }
+
+        // se aceito pelo lessee mas não pelo lessor, é pendente
+        if (c.acceptedByLessee && !c.acceptedByLessor) {
+          return true;
+        }
+
+        // se aceito por ambos, mostramos também, mas sem botão
+        if (c.acceptedByLessee && c.acceptedByLessor) {
+          return true;
+        }
+
+        return false;
+      });
+
+      setContracts(filteredContracts);
+    } catch (error: any) {
+      Alert.alert("Erro", error.message);
+      setContracts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   function onRefresh() {
     setRefreshing(true);
-    // Simula a atualização de dados
-    setTimeout(() => {
-      setContracts(mockedContracts);
-      setRefreshing(false);
-    }, 2000);
+    fetchContracts().finally(() => setRefreshing(false));
   }
 
-  const handleAcceptContract = (contract: Contract) => {
-    //TODO: Lógica para aceitar o contrato
+  const handleAcceptContract = async (contract: Contract) => {
+    if (!user || !user.email) {
+      Alert.alert("Erro", "Usuário não autenticado ou sem email");
+      return;
+    }
 
-    // Exibe o modal com as informações do contrato aceito
-    setSelectedContract(contract);
-    setModalVisible(true);
+    setActionLoading(contract.id);
+    try {
+      const expiresAfterMonths = 3;
+      const response = await fetch(
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-accept-contract/${user.email}/${contract.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresAfterMonths }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Erro ao aceitar contrato: ${await response.text()}`);
+      }
+
+      // Contrato aceito com sucesso
+      setSelectedContract(contract);
+      setModalVisible(true);
+      // Atualizar lista de contratos
+      await fetchContracts();
+    } catch (error: any) {
+      Alert.alert("Erro", error.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleRefuseContract = async (contract: Contract) => {
+    if (!user || !user.email) {
+      Alert.alert("Erro", "Usuário não autenticado ou sem email");
+      return;
+    }
+
+    setActionLoading(contract.id);
+    console.log("Recusando contrato", contract.id);
+    try {
+      // Ajuste o método conforme a API. Supondo PATCH:
+      const response = await fetch(
+        `https://us-central1-perfect-altar-420513.cloudfunctions.net/hive-refuse-contract/${contract.id}`,
+        {
+          method: "PATCH",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Erro ao recusar contrato: ${await response.text()}`);
+      }
+
+      // Contrato recusado, remover da lista
+      setContracts((prev) => prev.filter((c) => c.id !== contract.id));
+      Alert.alert("Sucesso", "Contrato recusado com sucesso!");
+    } catch (error: any) {
+      Alert.alert("Erro", error.message);
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   if (loading) {
@@ -169,6 +303,8 @@ const Page: React.FC = () => {
               key={contract.id}
               contract={contract}
               onAccept={handleAcceptContract}
+              onRefuse={handleRefuseContract}
+              actionLoadingId={actionLoading}
             />
           ))}
         </View>
@@ -184,14 +320,16 @@ const Page: React.FC = () => {
         networkActivityIndicatorVisible={false}
       />
 
-      {/* Modal para exibir após aceitar o contrato */}
       {selectedContract && (
         <ModalAcceptContract
           isVisible={isModalVisible}
-          onClose={() => setModalVisible(false)}
+          onClose={() => {
+            setModalVisible(false);
+            setSelectedContract(null);
+          }}
           title="Parabéns!"
           message={`Você aceitou o contrato. Entre em contato com o solicitante para prosseguir.`}
-          whatsappNumber={selectedContract.requesterPhone}
+          whatsappNumber={selectedContract.requesterPhone || ""}
         />
       )}
     </SafeAreaView>
@@ -201,9 +339,44 @@ const Page: React.FC = () => {
 interface ContractCardProps {
   contract: Contract;
   onAccept: (contract: Contract) => void;
+  onRefuse: (contract: Contract) => void;
+  actionLoadingId: string | null;
 }
 
-const ContractCard: React.FC<ContractCardProps> = ({ contract, onAccept }) => {
+const ContractCard: React.FC<ContractCardProps> = ({
+  contract,
+  onAccept,
+  onRefuse,
+  actionLoadingId,
+}) => {
+  const isLoading = actionLoadingId === contract.id;
+
+  // Se ambos aceitaram, mostra "Em andamento"
+  if (contract.acceptedByLessee && contract.acceptedByLessor) {
+    return (
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{contract.type}</Text>
+        <Text style={styles.cardText}>{contract.description}</Text>
+        <Text style={styles.cardText}>{contract.product}</Text>
+        <Text style={styles.cardText}>
+          <Text style={{ fontWeight: "bold" }}>Contatos:</Text>
+          {"\n"}
+          {contract.requesterEmail || "email não disponível"} {"\n"}
+          {contract.requesterPhone || "telefone não disponível"}
+        </Text>
+        <Text
+          style={[
+            styles.cardText,
+            { fontWeight: "bold", color: "blue", marginTop: 10 },
+          ]}
+        >
+          Em andamento...
+        </Text>
+      </View>
+    );
+  }
+
+  // Caso contrário, precisa da ação do locador (aceitar ou recusar)
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>{contract.type}</Text>
@@ -212,24 +385,32 @@ const ContractCard: React.FC<ContractCardProps> = ({ contract, onAccept }) => {
       <Text style={styles.cardText}>
         <Text style={{ fontWeight: "bold" }}>Contatos:</Text>
         {"\n"}
-        {contract.requesterEmail} {"\n"}
-        {contract.requesterPhone}
+        {contract.requesterEmail || "email não disponível"} {"\n"}
+        {contract.requesterPhone || "telefone não disponível"}
       </Text>
+
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[styles.acceptButton, defaultStyles.shadow]}
           onPress={() => onAccept(contract)}
+          disabled={isLoading}
         >
-          <Text style={styles.buttonText}>Aceitar</Text>
+          {isLoading ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.buttonText}>Aceitar</Text>
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.declineButton, defaultStyles.shadow]}
-          onPress={() => {
-            // Lógica para recusar o contrato
-            alert("Contrato Recusado!");
-          }}
+          onPress={() => onRefuse(contract)}
+          disabled={isLoading}
         >
-          <Text style={styles.buttonText}>Recusar</Text>
+          {isLoading ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.buttonText}>Recusar</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -258,12 +439,10 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     marginBottom: 20,
-    // Sombra para iOS
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
-    // Elevação para Android
     elevation: 3,
   },
   cardTitle: {
